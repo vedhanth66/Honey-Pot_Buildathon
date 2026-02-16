@@ -2380,12 +2380,12 @@ EXTRACTION_STYLE based on personality:
         persona = state.persona
         turn = state.turn_count + 1
         
-        if turn <= 2 and state.detected_language == 'en':
-            cached = self.get_cached_response(persona.name, turn, state.scam_category.value)
-            if cached:
-                logger.info(f"CACHE HIT: {persona.name} turn {turn}")
-                cleaned = self._clean_response(cached, persona, turn)
-                return cleaned, 0.85
+        # if turn <= 2 and state.detected_language == 'en':
+        #     cached = self.get_cached_response(persona.name, turn, state.scam_category.value)
+        #     if cached:
+        #         logger.info(f"CACHE HIT: {persona.name} turn {turn}")
+        #         cleaned = self._clean_response(cached, persona, turn)
+        #         return cleaned, 0.85
         
         if self.model:
             try:
