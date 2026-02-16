@@ -91,7 +91,7 @@ class AdvancedTextNormalizer:
     def detect_word_fragments(text: str) -> Tuple[bool, List[str]]:
         suspicious_keywords = [
             'verify', 'urgent', 'account', 'password', 'otp', 'bank', 
-            'blocked', 'suspended', 'click', 'link', 'prize', 'won'
+            'blocked', 'suspended', 'click', 'link', 'prize', 'won', 'refund'
         ]
         
         collapsed = re.sub(r'\s+', '', text.lower())
@@ -1673,10 +1673,10 @@ class AdvancedDetector:
             final_confidence = raw_confidence * 0.4
             indicators.append(f"LIGHT_DAMPENING: -{legitimacy_score:.2f}")
 
-        if final_confidence >= 0.12:
+        if final_confidence >= 0.60:
             is_scam = True
-        elif final_confidence >= 0.08:
-            is_scam = (context_score > 0.1) or (urgency > 0.2) or (pattern_score > 0.15) or (semantic_score > 0.15)
+        elif final_confidence >= 0.40:
+            is_scam = True
         else:
             is_scam = False
         
@@ -2855,11 +2855,11 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
         if msg.sender == "scammer":
             prompt += msg.text + "\n" + "-"*5 + "\n"
     
-    if state.detection_confidence >= 0.6:
-        sys_prompt = f"You are a journalist. You are provided a conversation snippet of a Scammer trying to scam a user. Your Job is to summarize the exact intent of the scammer into 1 to 5 lines. Also provide all the details the scammer has provided. DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}. Scammer details extracted: {str(state.extracted_intel)}"
+    if state.detection_confidence >= 0.40:
+        sys_prompt = f"You are a journalist. You are provided a conversation snippet of a SCAMMER trying to scam a user. Your Job is to summarize the SCAMMER's exact intent into 1 to 5 lines. Also list all details the SCAMMER provided (phone, UPI, links, bank accounts). DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}. Scammer details extracted: {str(state.extracted_intel)}"
     else:
-        sys_prompt = f"You are a journalist. You are provided a conversation snippet of an Official account trying to converse with a customer. Your Job is to summarize the exact intent of the user into 1 to 5 lines. Also provide all the details the scammer has provided. DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}. Details extracted: {str(state.extracted_intel)}"
-
+        sys_prompt = f"You are a journalist. You are provided a conversation snippet of an OFFICIAL BANK COMMUNICATION. Your Job is to summarize the bank's message into 1 to 5 lines. DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}."
+        
     try:
         resp = await asyncio.wait_for(
                         asyncio.to_thread(
@@ -2879,7 +2879,7 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
 
     payload = {
         "sessionId": session_id,
-        "scamDetected": state.detection_confidence >= 0.6,
+        "scamDetected": state.detection_confidence >= 0.40,
         "totalMessagesExchanged": state.turn_count,
         "extractedIntelligence": {
             "phoneNumbers": state.extracted_intel.get('phoneNumbers', []),
@@ -2893,6 +2893,13 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
         "engagementMetrics": {
             "engagementDurationSeconds": int(engagement_duration),
             "totalMessagesExchanged": state.turn_count
+        },
+        "extractedIntelligence": {
+        "phoneNumbers": list(dict.fromkeys(state.extracted_intel.get('phoneNumbers', []))),
+        "bankAccounts": list(dict.fromkeys(state.extracted_intel.get('bankAccounts', []))),
+        "upiIds": list(dict.fromkeys(state.extracted_intel.get('upiIds', []))),
+        "phishingLinks": list(dict.fromkeys(state.extracted_intel.get('phishingLinks', []))),
+        "emailAddresses": list(dict.fromkeys(state.extracted_intel.get('emailAddresses', [])))
         }
     }
     
@@ -3053,19 +3060,26 @@ async def honeypot_endpoint(
     if any(new_intel.values()):
         logger.info(f"Intel extracted: {sum(len(v) if isinstance(v, list) else 0 for v in new_intel.values())} items")
     
+    # for key in state.extracted_intel:
+    #     if key in new_intel:
+    #         if isinstance(state.extracted_intel[key], list):
+    #             if key == "urlRiskAnalysis":
+    #                 existing_urls = {item['url'] for item in state.extracted_intel[key] if isinstance(item, dict)}
+    #                 for item in new_intel[key]:
+    #                     if isinstance(item, dict) and item.get('url') not in existing_urls:
+    #                         state.extracted_intel[key].append(item)
+    #             else:
+    #                 state.extracted_intel[key].extend(new_intel[key])
+    #                 state.extracted_intel[key] = list(dict.fromkeys(state.extracted_intel[key]))
+    #         else:
+    #             state.extracted_intel[key] = new_intel[key]
+
+    # Force merge all intel fields
     for key in state.extracted_intel:
-        if key in new_intel:
-            if isinstance(state.extracted_intel[key], list):
-                if key == "urlRiskAnalysis":
-                    existing_urls = {item['url'] for item in state.extracted_intel[key] if isinstance(item, dict)}
-                    for item in new_intel[key]:
-                        if isinstance(item, dict) and item.get('url') not in existing_urls:
-                            state.extracted_intel[key].append(item)
-                else:
-                    state.extracted_intel[key].extend(new_intel[key])
-                    state.extracted_intel[key] = list(dict.fromkeys(state.extracted_intel[key]))
-            else:
-                state.extracted_intel[key] = new_intel[key]
+        if key in new_intel and new_intel[key]:
+            current_set = set(state.extracted_intel.get(key, []))
+            new_set = set(new_intel[key])
+            state.extracted_intel[key] = list(current_set.union(new_set))
 
     if any(x in incoming_for_detection.lower() for x in ['pay', 'upi', 'transfer', 'amount', 
                                             'rupee', 'send money', 'account number']):
