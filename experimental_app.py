@@ -30,6 +30,7 @@ logger = logging.getLogger(__name__)
 
 API_KEY = os.getenv("API_KEY", "Honey-Pot_Buildathon-123456")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3:4b-it-qat")
+MAX_TURNS = os.getenv("MAX_TURNS", 10)
 CALLBACK_URL = "https://hackathon.guvi.in/api/updateHoneyPotFinalResult"
 
 class AdvancedTextNormalizer:
@@ -2739,7 +2740,7 @@ EXTRACTION_STYLE based on personality:
                 return pick_unique(responses['default'])
     
     def should_end_conversation(self, state: ConversationState) -> bool:
-        if state.turn_count == 10:
+        if state.turn_count == MAX_TURNS:
             return True
         
         return False
