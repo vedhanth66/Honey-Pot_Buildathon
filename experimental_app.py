@@ -821,7 +821,7 @@ class EdgeCaseHandler:
         'repeated_numbers': r'(\d+[\s,.-]){5,}'
     }
     
-    GREETING_PATTERNS = r'^(hi+|hello+|hey+|namaste|hlo+|sup|hola|whatsup|wassup|yo)\s*[!.]*$'
+    GREETING_PATTERNS = r'^(hi+|hello+|hey+|namaste|namaskar|hlo+|sup|hola|whatsup|wassup|yo)\s*[!.]*$'
     
     HOMOGRAPH_CHARS = 'аеіорсухАВЕКМНОРСТХ'
     
@@ -834,7 +834,12 @@ class EdgeCaseHandler:
         
         if len(content) <= EdgeCaseHandler.MIN_MESSAGE_LENGTH:
             if re.match(r'^[.,!?;:\-]+$', message.strip()):
-                return True, "I didn't quite catch that. Could you please elaborate?"
+                return True, random.choice([
+                    "I didn't quite catch that. Could you please elaborate?",
+                    "Kya kh rahe ho? Mujhe kuch samajh nahi aya.",
+                    "Kya?? Could you please repeat?",
+                    "What are you telling? I don't understand. Please explain more!"
+                ])
             return True, "Hello! How can I help you today?"
         
         if len(message.strip()) < 20:
@@ -856,7 +861,12 @@ class EdgeCaseHandler:
     @staticmethod
     def is_greeting(message: str) -> Tuple[bool, Optional[str]]:
         if re.match(EdgeCaseHandler.GREETING_PATTERNS, message.lower().strip()):
-            return True, "Hello! How may I assist you?"
+            return True, random.choice([
+                "Hello! How may I assist you?",
+                "Namaste! Mein kya kar sakta hun?",
+                "Kya chahiye tujhe?",
+                "Hello? What do you need?"
+            ])
         return False, None
     
     @staticmethod
@@ -2969,13 +2979,27 @@ async def honeypot_endpoint(
             msg_lower = incoming_for_detection.lower()
             
             if any(word in msg_lower for word in ['kyc', 'update', 'compliance', 'rbi']):
-                reply = "Thank you for the reminder. I'll visit my nearest branch this week to complete the KYC update."
+                reply = random.choice([
+                    "Thank you for the reminder. I'll visit my nearest branch to complete the KYC update.",
+                    "Thank you, I will look into this.",
+                    "Thank you, I will visit my nearest branch for further work."
+                ])
             elif any(word in msg_lower for word in ['helpline', 'customer service', 'support']):
-                reply = "Thank you for providing the official contact information. I'll reach out if I need assistance."
+                reply = random.choice([
+                    "Thank you for providing the official contact information. I'll reach out if I need assistance.",
+                    "Thank you, I will look into this."
+                ])
             elif any(word in msg_lower for word in ['security', 'do not share', 'never share']):
-                reply = "I appreciate the security reminder. I'll make sure to keep my details private."
+                reply = random.choice([
+                    "I appreciate the security reminder. I'll make sure to keep my details private.",
+                    "Thank you for the reminder!",
+                ])
             else:
-                reply = "Thank you for the information. I understand and will take appropriate action."
+                reply = random.choice([
+                    "Thank you for the information. I understand and will take appropriate action.",
+                    "Thank you! I will look into this further.",
+                    "Dhanyawad, I'll look into this, and take appropriate action."
+                ])
             
             if detected_lang != 'en' and detected_lang != 'unknown':
                 reply = language_handler.translate_to_language(reply, detected_lang)
