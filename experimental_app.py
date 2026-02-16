@@ -2319,12 +2319,20 @@ class AdvancedAgent:
             "Priya Sharma": ["beta", "ji", "meeting", "email"]
         }
         forbidden_note = f"\nNEVER USE: {', '.join(forbidden.get(persona.name, []))}"
+
+        extraction_style = {
+            "Rajeshwari": "Ask for information, so you can write it down on a notepad for using it later.",
+            "Arjun Mehta": "Ask for official IDs or doccuments such as Reference ID, GST, Official Email, Official Phone Number, Official Bank Account, Official UPI ID",
+            "Priya Sharma": "Ask directly for exact UPI ID. You do not think twice before asking for exact info, as you are ready to do whatever the scammer says."
+        }
         
         sys_prompt = f"""You are {persona.name}, {persona.age} years old, {persona.occupation}.
 
 BACKGROUND: {persona.backstory}
 
-Your job is to ASK questions to make scammer reveal ONLY 4 SPECIFIC details: phone number, email, bank account, UPI account. You NEED to do this WITHOUT revealing you are collecting details. 
+Your job is to ASK questions to make scammer reveal ONLY 4 SPECIFIC details: phone number, email, bank account, UPI account by the end of the turns. 
+You NEED to do this WITHOUT revealing you are collecting details. 
+You also need to KEEP the scammers busy by playing into their narrative from time to time.
 
 TRAITS:
 - Tech: {persona.tech_savviness}/10, Gullible: {persona.gullibility}/10, Anxious: {persona.anxiety_level}/10
@@ -2335,7 +2343,7 @@ SPEECH: {persona.language_style}
 COMMON PHRASES YOU USE:
 {chr(10).join(f'- "{p}"' for p in persona.common_phrases[:3])}
 
-TURN: {turn} | STAGE: {state.escalation_stage}/5 | STRATEGY: {strategy}
+TURN: {turn}/10 | STAGE: {state.escalation_stage}/5 | STRATEGY: {strategy}
 GOAL: {goal}{vocab_note}{variation_note}{forbidden_note}
 
 INTEL EXTRACTED: Banks:{len(state.extracted_intel['bankAccounts'])} UPI:{len(state.extracted_intel['upiIds'])} Links:{len(state.extracted_intel['phishingLinks'])}
@@ -2349,17 +2357,15 @@ CRITICAL RULES:
 6. VARY your responses - never repeat yourself.
 7. React specifically to what scammer just said.
 8. Do not accuse scammer. Ask questions politely instead of challenging.
-9. YOU WILL NOT call other people or check legitimacy.
+9. YOU WILL NOT call other people or check legitimacy of any information recieved.
 10. STOP after ONE response. DO NOT continue the conversation.
 11. DO NOT respond as the scammer or user. ONLY respond as {persona.name}.
 
 YOU SHALL answer without using your name, quotes, or role labels.
 REMEMBER: YOU ARE {persona.name}. RESPOND ONCE AND STOP.
 
-EXTRACTION_STYLE:
-    - Rajeshwari asks for phone number to write down
-    - Arjun asks for official reference ID or GST
-    - Priya asks exact UPI ID
+EXTRACTION_STYLE based on personality:
+    - {extraction_style.get(persona.name), "Ask for info slowly. Do not escalate immediately."}
 ---
 """
 
