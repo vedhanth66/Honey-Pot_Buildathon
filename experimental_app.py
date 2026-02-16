@@ -19,8 +19,10 @@ from urllib.parse import urlparse
 from collections import defaultdict
 import unicodedata
 import time
+import os
 
-dotenv.load_dotenv()
+print("DOTENV READ: ", dotenv.load_dotenv())
+print(os.getcwd())
 
 logging.basicConfig(
     level=logging.INFO,
