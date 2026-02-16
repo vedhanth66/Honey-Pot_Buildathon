@@ -3085,19 +3085,63 @@ async def honeypot_endpoint(
 
     # Force merge all intel fields
     for key in state.extracted_intel:
-        if key in new_intel and new_intel[key]:
-            if key == "urlRiskAnalysis":
-                # Handle dictionary lists specially - merge by URL to avoid duplicates
-                existing_urls = {item.get('url') for item in state.extracted_intel.get(key, []) if isinstance(item, dict)}
-                for item in new_intel[key]:
-                    if isinstance(item, dict) and item.get('url') not in existing_urls:
-                        state.extracted_intel[key].append(item)
-                        existing_urls.add(item.get('url'))
+        if key in new_intel and new_intel[key] is not None:
+            current_val = state.extracted_intel.get(key)
+            new_val = new_intel[key]
+            
+            # Handle lists (strings, dicts, or mixed)
+            if isinstance(current_val, list):
+                if key == "urlRiskAnalysis":
+                    # Merge dicts by URL to avoid duplicates
+                    existing_urls = {item.get('url') for item in current_val if isinstance(item, dict)}
+                    for item in new_val:
+                        if isinstance(item, dict) and item.get('url') not in existing_urls:
+                            state.extracted_intel[key].append(item)
+                            existing_urls.add(item.get('url'))
+                else:
+                    # Merge other lists using set union (handles strings, ints, floats)
+                    try:
+                        current_set = set(current_val)
+                        new_set = set(new_val)
+                        state.extracted_intel[key] = list(current_set.union(new_set))
+                    except TypeError as e:
+                        # Fallback: if unhashable items exist, just extend and deduplicate manually
+                        combined = current_val + new_val
+                        # Manual deduplication for unhashable types
+                        seen = set()
+                        deduped = []
+                        for item in combined:
+                            if isinstance(item, dict):
+                                # Use URL as unique key for dicts
+                                item_key = item.get('url', str(item))
+                            elif isinstance(item, (list, dict)):
+                                # Convert unhashables to string representation
+                                item_key = str(item)
+                            else:
+                                item_key = item
+                            
+                            if item_key not in seen:
+                                seen.add(item_key)
+                                deduped.append(item)
+                        state.extracted_intel[key] = deduped
+            
+            # Handle integers/floats - sum them or take max (domain risk score logic)
+            elif isinstance(current_val, (int, float)):
+                if isinstance(new_val, (int, float)):
+                    # For risk scores, take the maximum
+                    state.extracted_intel[key] = max(current_val, new_val)
+                elif isinstance(new_val, list) and len(new_val) > 0:
+                    # If new_val is a list of numbers, sum or max them
+                    try:
+                        numeric_vals = [x for x in new_val if isinstance(x, (int, float))]
+                        if numeric_vals:
+                            state.extracted_intel[key] = max(current_val, max(numeric_vals))
+                    except:
+                        pass  # Keep current value if conversion fails
+            
+            # Handle strings or other scalars - overwrite with new value
             else:
-                # For simple string lists, use set union
-                current_set = set(state.extracted_intel.get(key, []))
-                new_set = set(new_intel[key])
-                state.extracted_intel[key] = list(current_set.union(new_set))
+                state.extracted_intel[key] = new_val
 
     if any(x in incoming_for_detection.lower() for x in ['pay', 'upi', 'transfer', 'amount', 
                                             'rupee', 'send money', 'account number']):
