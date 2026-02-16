@@ -3075,11 +3075,29 @@ async def honeypot_endpoint(
     #             state.extracted_intel[key] = new_intel[key]
 
     # Force merge all intel fields
+    # for key in state.extracted_intel:
+    #     if key in new_intel and new_intel[key]:
+    #         current_set = set(state.extracted_intel.get(key, []))
+    #         new_set = set(new_intel[key])
+    #         state.extracted_intel[key] = list(current_set.union(new_set))
+
+    # Replace your current intel merging code (around line 3070-3085) with this:
+
+    # Force merge all intel fields
     for key in state.extracted_intel:
         if key in new_intel and new_intel[key]:
-            current_set = set(state.extracted_intel.get(key, []))
-            new_set = set(new_intel[key])
-            state.extracted_intel[key] = list(current_set.union(new_set))
+            if key == "urlRiskAnalysis":
+                # Handle dictionary lists specially - merge by URL to avoid duplicates
+                existing_urls = {item.get('url') for item in state.extracted_intel.get(key, []) if isinstance(item, dict)}
+                for item in new_intel[key]:
+                    if isinstance(item, dict) and item.get('url') not in existing_urls:
+                        state.extracted_intel[key].append(item)
+                        existing_urls.add(item.get('url'))
+            else:
+                # For simple string lists, use set union
+                current_set = set(state.extracted_intel.get(key, []))
+                new_set = set(new_intel[key])
+                state.extracted_intel[key] = list(current_set.union(new_set))
 
     if any(x in incoming_for_detection.lower() for x in ['pay', 'upi', 'transfer', 'amount', 
                                             'rupee', 'send money', 'account number']):
