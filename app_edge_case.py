@@ -1430,7 +1430,7 @@ EXTRACTION_STYLE:
         ai_tells = ["as an ai", "cannot verify", "apologize", "language model"]
         for tell in ai_tells:
             if tell in reply.lower():
-                return self.get_cached_response(persona.name, 1, "banking_fraud") or reply
+                return reply #self.get_cached_response(persona.name, 1, "banking_fraud") or reply
 
         reply = reply.strip()
         if not reply:
