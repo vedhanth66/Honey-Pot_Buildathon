@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 API_KEY = os.getenv("API_KEY", "Honey-Pot_Buildathon-123456")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3:4b-it-qat")
-MAX_TURNS = os.getenv("MAX_TURNS", 10)
+MAX_TURNS = int(os.getenv("MAX_TURNS", 10))
 
 print(f"Envs loaded: \n{API_KEY=}\n{OLLAMA_MODEL=}\n{MAX_TURNS=}")
 
