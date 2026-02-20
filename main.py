@@ -3137,7 +3137,7 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
                             options={"temperature": 0.7, "num_predict": 1024},
                             format=JournalResponse.model_json_schema(),
                         ),
-                        timeout=4
+                        timeout=5
                     )
         model_response = resp.response
         llm_extracted_data = JournalResponse.model_validate_json(model_response)
