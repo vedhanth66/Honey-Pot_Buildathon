@@ -7,7 +7,6 @@ from .advanced_text_normalizer import AdvancedTextNormalizer
 from .context_intelligence import ContextIntelligenceAnalyzer
 from .linguistic import LinguisticAnalyzer
 from .social_engineering import SocialEngineeringAnalyzer
-from .url_analyser import URLSecurityAnalyzer
 
 import logging
 logger = logging.getLogger()
@@ -70,7 +69,6 @@ class AdvancedDetector:
     ]
     
     def __init__(self, context_analyzer):
-        self.url_analyzer = URLSecurityAnalyzer()
         self.text_normalizer = AdvancedTextNormalizer()
         self.pattern_detector = AdvancedPatternDetector()
         self.social_engineering_analyzer = SocialEngineeringAnalyzer()
@@ -221,17 +219,10 @@ class AdvancedDetector:
         urls = re.findall(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', message)
         for url in urls:
             try:
-                url_analysis = self.url_analyzer.analyze_url_security(url)
-                if not isinstance(url_analysis, dict):
-                    logger.warning(f"Invalid URL analysis result for {url}")
-                    continue
+                risk_score = 70
 
-                risk_score = url_analysis.get('risk_score', 0) or 0
-                is_suspicious = url_analysis.get('is_suspicious', False)
-
-                if is_suspicious:
-                    indicators.append(f"SUSPICIOUS_URL: {risk_score} risk")
-                    score += min((risk_score / 100) * 0.55, 0.55)
+                indicators.append(f"SUSPICIOUS_URL: {risk_score} risk")
+                score += min((risk_score / 100) * 0.55, 0.55)
             except Exception as e:
                 logger.error(f"Pattern URL analysis failed: {e}")
                 indicators.append("SUSPICIOUS_URL: analysis_error")

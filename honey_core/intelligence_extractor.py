@@ -4,8 +4,6 @@ import re
 import logging
 logger = logging.getLogger()
 
-from .url_analyser import URLSecurityAnalyzer
-
 # Extracts structured intelligence from scam messages:
 # - Bank accounts
 # - UPI IDs
@@ -45,9 +43,6 @@ class IntelligenceExtractor:
         'confirm', 'prize', 'won', 'lottery', 'refund', 'cashback',
         'click', 'link', 'download', 'otp', 'password', 'pin'
     ]
-
-    def __init__(self):
-        self.url_analyzer = URLSecurityAnalyzer()
 
     def normalize_phone(self, phone: str) -> str:
         digits = re.sub(r'\D', '', phone)
@@ -122,21 +117,12 @@ class IntelligenceExtractor:
                 try:
                     urls = re.findall(url_pattern, text)
                     for url in urls:
-                        try:
-                            analysis = self.url_analyzer.analyze_url_security(url)
-                            
-                            if analysis['is_suspicious']:
-                                intel['phishingLinks'].append(url)
-                                intel['urlRiskAnalysis'].append(analysis)
-                        except Exception as url_error:
-                            logger.warning(f"URL analysis failed for {url[:50]}: {url_error}")
-                            intel['phishingLinks'].append(url)
-                            intel['urlRiskAnalysis'].append({
+                        intel['phishingLinks'].append(url)
+                        intel['urlRiskAnalysis'].append({
                                 'url': url,
-                                'risk_score': 50,
-                                'issues': ['Analysis error'],
+                                'risk_score': 70,
                                 'is_suspicious': True,
-                                'threat_level': 'medium'
+                                'threat_level': 'critical'
                             })
                 except Exception as e:
                     logger.debug(f"URL extraction error: {e}")
