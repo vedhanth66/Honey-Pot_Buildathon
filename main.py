@@ -1,3 +1,22 @@
+
+# AGENTIC HONEYPOT SYSTEM
+
+
+# This system simulates a human victim to engage scammers and
+# extract actionable intelligence while detecting fraud in real-time.
+
+# Core Components:
+# - Detection Engine (multi-layer scoring)
+# - Persona Simulation (LLM + rule fallback)
+# - Intelligence Extraction (structured data)
+# - Context Awareness (multi-turn tracking)
+# - Callback Reporting (external evaluation)
+
+# Designed for adversarial robustness against:
+# - Obfuscation attacks
+# - Social engineering
+# - Multi-step scams
+
 from fastapi import FastAPI, HTTPException, Header, BackgroundTasks
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -21,6 +40,18 @@ import unicodedata
 import time
 import os
 
+
+
+
+# dotenv.load_dotenv() only loads variables if a .env file is FOUND.
+# It does NOT guarantee values are correctly parsed or override existing environment variables.
+#
+# Common failure case:
+# - System env already has MAX_TURNS=10 → overrides .env value (5)
+# - This leads to silent misconfiguration.
+#
+# ALWAYS validate critical envs explicitly after loading.
+
 print("DOTENV READ: ", dotenv.load_dotenv())
 print(os.getcwd())
 
@@ -30,8 +61,24 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# SECURITY WARNING:
+# Default API key fallback is unsafe for production.
+# In production, enforce API_KEY presence and fail fast if missing.
+
 API_KEY = os.getenv("API_KEY", "Honey-Pot_Buildathon-123456")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3:4b-it-qat")
+
+
+
+
+# MAX_TURNS directly impacts:
+# - Engagement score
+# - Callback timing
+# - Data extraction completeness
+#
+# If incorrectly loaded → system may terminate early or too late.
+# Always log and verify during startup.
+
 MAX_TURNS = int(os.getenv("MAX_TURNS", 10))
 
 print(f"Envs loaded: \n{API_KEY=}\n{OLLAMA_MODEL=}\n{MAX_TURNS=}")
@@ -51,6 +98,16 @@ class AdvancedTextNormalizer:
         '@': 'a', '$': 's', '!': 'i', '|': 'l', '9': 'g', '6': 'b'
     }
     
+
+
+
+    # Performs aggressive normalization to defeat obfuscation techniques:
+    # - Homoglyph substitution (Cyrillic → Latin)
+    # - Leetspeak normalization
+    # - Unicode cleanup
+    # - Fragment stitching (e.g., "v e r i f y" → "verify")
+    # This is critical for detecting adversarial scam messages.
+
     @staticmethod
     def normalize_aggressive(text: str) -> str:
         if not text:
@@ -1077,6 +1134,17 @@ class LanguageHandler:
         except:
             return False
 
+
+
+# SECURITY CONTROL:
+# Prevents:
+# - Spam attacks
+# - Resource exhaustion
+# - LLM abuse
+#
+# Also ensures fair usage across sessions
+
+
 class RateLimiter:
     def __init__(self, max_requests: int = 50, window_seconds: int = 60):
         self.max_requests = max_requests
@@ -1120,6 +1188,19 @@ class DetectionResult:
     impersonation_target: Optional[str] = None
     lifecycle_stage: Optional[str] = None
     advanced_scores: Dict[str, float] = field(default_factory=dict)
+
+
+
+
+# CORE DETECTION ENGINE
+# Combines multiple independent detection layers:
+# - Pattern matching (regex-based)
+# - Semantic classification
+# - Linguistic anomaly detection
+# - Context-aware scoring
+# - Social engineering heuristics
+#
+# Final confidence is a weighted aggregation of all signals.
 
 class AdvancedDetector:
     
@@ -1502,6 +1583,17 @@ class AdvancedDetector:
         
         return min(score, 1.0)
     
+
+
+    # MASTER DETECTION PIPELINE
+    # Flow:
+    # 1. Normalize input
+    # 2. Pattern + semantic scoring
+    # 3. Apply behavioral + linguistic detectors
+    # 4. Apply context intelligence (history-aware)
+    # 5. Apply legitimacy dampening (reduce false positives)
+    # 6. Compute final confidence & classification
+
     def detect(self, message: str, history: List|None = None, session_id: str = None) -> DetectionResult:
         
         normalized_message = self.text_normalizer.normalize_aggressive(message)
@@ -1628,6 +1720,14 @@ class AdvancedDetector:
         urgency = self.calculate_urgency(message)
         escalation_score = self._detect_escalation(message, history)
         
+
+
+        # Weighted Aggregation Formula
+        # Weights are heuristically tuned to prioritize direct pattern matches and 
+        # semantic intent over supplementary signals. 
+        # Base weights sum to ~1.4 (allowing high-confidence scores to saturate quickly).
+        # Modifications to these weights require recalibration against the baseline testing set.
+
         raw_confidence = (
             pattern_score * 0.40 +
             semantic_score * 0.25 +
@@ -1656,6 +1756,20 @@ class AdvancedDetector:
             )
             if repeated_pressure >= 2:
                 raw_confidence += 0.15
+
+
+
+
+        # False Positive Mitigation Layer:
+        # Detects legitimate banking/security messages and reduces scam confidence.
+        # Critical for avoiding penalization in evaluation metrics.
+
+        # Without this:
+        # - System will over-flag official alerts as scams
+        # - Hackathon scoring will drop significantly
+        
+        # Key idea:
+        # High legitimacy → aggressively reduce confidence
 
         legitimacy_score = self._calculate_legitimacy_score(message, normalized_message)
         
@@ -1732,6 +1846,16 @@ class AdvancedDetector:
                 escalation_markers += 0.5
         
         return min(escalation_markers * 0.25, 0.9)
+
+
+
+# URL SECURITY ANALYZER
+# Detects phishing via:
+# - Suspicious TLDs (.xyz, .tk, etc.)
+# - HTTP (non-secure)
+# - Homograph attacks
+# - Domain impersonation (e.g., fake SBI domains)
+# - Keyword-based phishing indicators
 
 class URLSecurityAnalyzer:
     SUSPICIOUS_TLDS = ['.tk', '.ml', '.ga', '.cf', '.gq', '.xyz', '.top', 
@@ -1866,6 +1990,19 @@ class URLSecurityAnalyzer:
         except Exception as e:
             logger.warning(f"Homograph detection error: {e}")
             return False
+
+
+
+
+# Extracts structured intelligence from scam messages:
+# - Bank accounts
+# - UPI IDs
+# - Phone numbers
+# - Emails
+# - URLs
+# - Monetary amounts
+#
+# This data is used for final reporting and callback submission.
 
 class IntelligenceExtractor:
     EXTRACTION_PATTERNS = {
@@ -2039,6 +2176,15 @@ class IntelligenceExtractor:
         
         return intel
 
+
+
+
+# Persona represents simulated victim behavior.
+# Used to:
+# - Increase scammer engagement
+# - Extract sensitive information
+# - Maintain realism across conversation turns
+
 @dataclass
 class Persona:
     name: str
@@ -2060,6 +2206,22 @@ class PersonaType(Enum):
     ELDERLY = "elderly_victim"
     PROFESSIONAL = "busy_professional"
     YOUTH = "naive_youth"
+
+
+
+
+# PERSONA SYSTEM:
+# Simulates realistic victims to:
+# - Increase scammer engagement
+# - Extract sensitive information
+#
+# Each persona has:
+# - Behavioral traits
+# - Vocabulary constraints
+# - Psychological vulnerabilities
+#
+# This is key to "agentic" behavior (not just detection).
+
 
 class PersonaLibrary:
     @staticmethod
@@ -2220,6 +2382,19 @@ class ConversationState:
                 'domainRiskScore': 0
             }
 
+
+
+
+
+# AGENT RESPONSE ENGINE
+# Generates realistic victim responses using:
+# - Persona modeling
+# - Conversation history
+# - Stage-based strategy (early/mid/late scam)
+# - LLM (Ollama) with fallback logic
+#
+# Goal: Extract scammer intelligence without breaking character.
+
 class AdvancedAgent:
     
     PERSONA_LEXICON = {
@@ -2274,6 +2449,20 @@ class AdvancedAgent:
         else:
             return self.VOCABULARY_VARIANTS[persona_name]["late"]
     
+
+
+
+
+
+    # Constructs system + conversation prompt for LLM.
+    # Includes:
+    # - Persona constraints
+    # - Behavioral rules
+    # - Extraction objectives
+    # - Anti-detection safeguards
+    #
+    # IMPORTANT: Any change here directly affects realism and extraction success.
+
     def build_advanced_prompt(self, 
                             message: str, 
                             history: List,
@@ -2391,6 +2580,15 @@ EXTRACTION_STYLE based on personality:
             try:
                 prompt = self.build_advanced_prompt(message, history, state)
                 
+
+                # LLM INFERENCE:
+                # - Runs locally via Ollama to avoid API latency and cost
+                # - Timeout enforced to prevent blocking the API
+                
+                # FALLBACK STRATEGY:
+                # If LLM fails → rule-based persona responses are used
+                # Ensures system never crashes due to model failure
+
                 response = await asyncio.wait_for(
                     asyncio.to_thread(
                         ollama.chat,
@@ -2858,6 +3056,18 @@ class JournalResponse(BaseModel):
     phone_numbers: list[PhoneNumber]|None
     conversation_summary: str
 
+
+
+
+
+# FINAL CALLBACK HANDLER
+# Sends extracted intelligence to evaluation server.
+#
+# IMPORTANT:
+# - Must be called when conversation ends
+# - Retries implemented (3 attempts)
+# - Failure here may result in scoring penalty
+
 async def send_final_callback(session_id: str, history: List[Message], state: ConversationState):
     if state.callback_sent:
         logger.info(f"Callback already sent for {session_id}")
@@ -2972,11 +3182,47 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
     logger.critical(f"ALL CALLBACK RETRIES FAILED: {session_id}")
     return False
 
+
+
+
+
+# MAIN ENTRY POINT
+# Handles incoming scam messages and orchestrates:
+# - Rate limiting
+# - Edge case handling
+# - Language detection & translation
+# - Scam detection
+# - Persona response generation
+# - Intelligence extraction
+
 @app.post("/api/honeypot")
 async def honeypot_endpoint(
     request: IncomingRequest,
     x_api_key: str = Header(..., alias="x-api-key")
 ):
+    
+
+
+    """
+    Process incoming messages and generate an agentic honeypot response.
+
+    This endpoint orchestrates the entire honeypot pipeline:
+    1. Validates rate limits and handles edge cases (empty/short messages).
+    2. Detects the language and translates if necessary.
+    3. Runs the message through the AdvancedDetector for scam classification.
+    4. Selects or retrieves a victim Persona based on the scam category.
+    5. Extracts actionable intelligence (UPIs, phone numbers, URLs).
+    6. Generates an LLM-powered context-aware response.
+
+    Args:
+        request (IncomingRequest): The incoming message payload and conversation history.
+        x_api_key (str): Authentication header.
+
+    Returns:
+        JSONResponse: Contains the generated reply, status, and boolean scam indicator.
+    """
+
+
     if x_api_key != API_KEY:
         raise HTTPException(status_code=401, detail="Invalid API key")
 
@@ -3074,6 +3320,19 @@ async def honeypot_endpoint(
             })
 
         persona = PersonaSelector.select(detection.category)
+
+        # SESSION INITIALIZATION:
+        # Each session binds:
+        # - Persona (behavior model)
+        # - Scam category (strategy selection)
+        # - Language context
+        
+        # This ensures consistent multi-turn behavior.
+        
+        # IMPORTANT:
+        # State must remain isolated per session_id.
+        # Any leakage → breaks realism and evaluation.
+
         state = ConversationState(
             session_id=session_id,
             persona=persona,
@@ -3124,7 +3383,18 @@ async def honeypot_endpoint(
     #         new_set = set(new_intel[key])
     #         state.extracted_intel[key] = list(current_set.union(new_set))
 
-    # Replace your current intel merging code (around line 3070-3085) with this:
+    
+
+
+
+
+    # Merge newly extracted intelligence into session state.
+    # Handles:
+    # - Deduplication of lists
+    # - Safe merging of dict objects (URL analysis)
+    # - Type-safe fallback for unhashable items
+    #
+    # WARNING: This block is critical — incorrect merging leads to data loss.
 
     # Force merge all intel fields
     for key in state.extracted_intel:
@@ -3132,33 +3402,26 @@ async def honeypot_endpoint(
             current_val = state.extracted_intel.get(key)
             new_val = new_intel[key]
             
-            # Handle lists (strings, dicts, or mixed)
             if isinstance(current_val, list):
                 if key == "urlRiskAnalysis":
-                    # Merge dicts by URL to avoid duplicates
                     existing_urls = {item.get('url') for item in current_val if isinstance(item, dict)}
                     for item in new_val:
                         if isinstance(item, dict) and item.get('url') not in existing_urls:
                             state.extracted_intel[key].append(item)
                             existing_urls.add(item.get('url'))
                 else:
-                    # Merge other lists using set union (handles strings, ints, floats)
                     try:
                         current_set = set(current_val)
                         new_set = set(new_val)
                         state.extracted_intel[key] = list(current_set.union(new_set))
                     except TypeError as e:
-                        # Fallback: if unhashable items exist, just extend and deduplicate manually
                         combined = current_val + new_val
-                        # Manual deduplication for unhashable types
                         seen = set()
                         deduped = []
                         for item in combined:
                             if isinstance(item, dict):
-                                # Use URL as unique key for dicts
                                 item_key = item.get('url', str(item))
                             elif isinstance(item, (list, dict)):
-                                # Convert unhashables to string representation
                                 item_key = str(item)
                             else:
                                 item_key = item
@@ -3167,22 +3430,18 @@ async def honeypot_endpoint(
                                 seen.add(item_key)
                                 deduped.append(item)
                         state.extracted_intel[key] = deduped
-            
-            # Handle integers/floats - sum them or take max (domain risk score logic)
+
             elif isinstance(current_val, (int, float)):
                 if isinstance(new_val, (int, float)):
-                    # For risk scores, take the maximum
                     state.extracted_intel[key] = max(current_val, new_val)
                 elif isinstance(new_val, list) and len(new_val) > 0:
-                    # If new_val is a list of numbers, sum or max them
                     try:
                         numeric_vals = [x for x in new_val if isinstance(x, (int, float))]
                         if numeric_vals:
                             state.extracted_intel[key] = max(current_val, max(numeric_vals))
                     except:
-                        pass  # Keep current value if conversion fails
+                        pass
             
-            # Handle strings or other scalars - overwrite with new value
             else:
                 state.extracted_intel[key] = new_val
 
@@ -3210,17 +3469,47 @@ async def honeypot_endpoint(
     
     logger.info(f"{state.persona.name} (T{state.turn_count}, B={believability:.2f}, Lang={lang_name}, Stage={state.lifecycle_stage}): {reply[:60]}...")
     
+
+
+    # Conversation termination condition reached.
+    # Triggers final callback submission.
+
     if agent.should_end_conversation(state):
         logger.info(f"ENDING CONVERSATION: {session_id}")
         await send_final_callback(session_id, history, state)
     
     return JSONResponse(content={"status": "success", "reply": reply, "scam_detected": detection.is_scam})
 
+
+
+
+# Manual endpoint to force conversation completion.
+# Useful when system ends early but callback still needs to be triggered.
+
 @app.post("/api/finalize")
 async def finalize_endpoint(
     request: IncomingRequest,
     x_api_key: str = Header(..., alias="x-api-key")
 ):
+    
+
+
+    """
+    Forcefully terminate a session and submit the final intelligence report.
+
+    Useful for manual overrides or when a client detects a conversation has 
+    ended prematurely and needs to trigger the final callback to the evaluation server.
+
+    Args:
+        request (IncomingRequest): The final payload containing session ID and history.
+        x_api_key (str): Authentication header.
+
+    Returns:
+        JSONResponse: Success status upon successful callback submission.
+    """
+
+
+
     if x_api_key != API_KEY:
         raise HTTPException(status_code=401, detail="Invalid API key")
 
@@ -3314,6 +3603,16 @@ async def health_check():
             "context_intelligence": "active"
         }
     }
+
+
+
+
+
+# Aggregated analytics for monitoring:
+# - Active sessions
+# - Financial fraud attempts
+# - Extracted intelligence
+# - Estimated loss prevented
 
 @app.get("/admin/metrics")
 async def get_metrics(x_api_key: str = Header(..., alias="x-api-key")):
