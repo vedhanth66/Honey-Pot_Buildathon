@@ -17,10 +17,9 @@
 # - Social engineering
 # - Multi-step scams
 
-from fastapi import FastAPI, HTTPException, Header, BackgroundTasks
+from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from typing import List, Optional, Dict, Tuple, Any
 import re
 import os
 import httpx
@@ -39,9 +38,6 @@ from collections import defaultdict
 import unicodedata
 import time
 import os
-
-
-
 
 # dotenv.load_dotenv() only loads variables if a .env file is FOUND.
 # It does NOT guarantee values are correctly parsed or override existing environment variables.
@@ -68,9 +64,8 @@ logger = logging.getLogger(__name__)
 API_KEY = os.getenv("API_KEY", "Honey-Pot_Buildathon-123456")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3:4b-it-qat")
 OLLAMA_MODEL_SMALL = os.getenv("OLLAMA_MODEL_SMALL", "gemma3:4b-it-qat")
-
-
-
+PORT = int(os.getenv("PORT", 8080))
+HOST = os.getenv("HOST", "0.0.0.0")
 
 # MAX_TURNS directly impacts:
 # - Engagement score
@@ -99,9 +94,6 @@ class AdvancedTextNormalizer:
         '@': 'a', '$': 's', '!': 'i', '|': 'l', '9': 'g', '6': 'b'
     }
     
-
-
-
     # Performs aggressive normalization to defeat obfuscation techniques:
     # - Homoglyph substitution (Cyrillic → Latin)
     # - Leetspeak normalization
@@ -146,7 +138,7 @@ class AdvancedTextNormalizer:
         return text
     
     @staticmethod
-    def detect_word_fragments(text: str) -> Tuple[bool, List[str]]:
+    def detect_word_fragments(text: str) -> tuple[bool, list[str]]:
         suspicious_keywords = [
             'verify', 'urgent', 'account', 'password', 'otp', 'bank', 
             'blocked', 'suspended', 'click', 'link', 'prize', 'won', 'refund'
@@ -162,7 +154,7 @@ class AdvancedTextNormalizer:
         return len(found_fragments) > 0, found_fragments
     
     @staticmethod
-    def detect_reverse_text(text: str) -> Tuple[bool, str]:
+    def detect_reverse_text(text: str) -> tuple[bool, str]:
         if len(text) > 100:
             return False, ""
         
@@ -192,7 +184,7 @@ class ScamCategory(Enum):
 class AdvancedPatternDetector:
     
     @staticmethod
-    def detect_numerical_abuse(text: str) -> Tuple[float, List[str]]:
+    def detect_numerical_abuse(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -218,7 +210,7 @@ class AdvancedPatternDetector:
         return score, indicators
     
     @staticmethod
-    def detect_linkless_phishing(text: str) -> Tuple[float, List[str]]:
+    def detect_linkless_phishing(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -242,7 +234,7 @@ class AdvancedPatternDetector:
         return score, indicators
     
     @staticmethod
-    def detect_missed_call_scam(text: str) -> Tuple[float, ScamCategory]:
+    def detect_missed_call_scam(text: str) -> tuple[float, ScamCategory]:
         missed_call_keywords = [
             'missed call', 'give missed call', 'dial and disconnect',
             'flash call', 'ring back', 'call back urgently',
@@ -258,7 +250,7 @@ class AdvancedPatternDetector:
         return 0.0, ScamCategory.UNKNOWN
     
     @staticmethod
-    def detect_payment_psychology(text: str) -> Tuple[float, List[str]]:
+    def detect_payment_psychology(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -277,7 +269,7 @@ class AdvancedPatternDetector:
         return score, indicators
     
     @staticmethod
-    def detect_legal_threats(text: str) -> Tuple[float, List[str]]:
+    def detect_legal_threats(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -309,7 +301,7 @@ class AdvancedPatternDetector:
 class SocialEngineeringAnalyzer:
     
     @staticmethod
-    def detect_fake_verification(text: str) -> Tuple[float, List[str]]:
+    def detect_fake_verification(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -331,7 +323,7 @@ class SocialEngineeringAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_sequencing(history: List, current_message: str) -> Tuple[float, List[str]]:
+    def detect_sequencing(history: list, current_message: str) -> tuple[float, list[str]]:
         if not history or len(history) < 2:
             return 0.0, []
         
@@ -367,7 +359,7 @@ class SocialEngineeringAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_trust_building(history: List) -> Tuple[float, List[str]]:
+    def detect_trust_building(history: list) -> tuple[float, list[str]]:
         if not history or len(history) < 3:
             return 0.0, []
         
@@ -393,7 +385,7 @@ class SocialEngineeringAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_formal_template(text: str) -> Tuple[float, List[str]]:
+    def detect_formal_template(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -460,7 +452,7 @@ class SocialEngineeringAnalyzer:
         return min(score, 0.95), indicators
     
     @staticmethod
-    def detect_placeholders(text: str) -> Tuple[float, List[str]]:
+    def detect_placeholders(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -480,7 +472,7 @@ class SocialEngineeringAnalyzer:
         return min(score, 0.75), indicators
     
     @staticmethod
-    def detect_countdown_manipulation(text: str) -> Tuple[float, List[str]]:
+    def detect_countdown_manipulation(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -505,7 +497,7 @@ class SocialEngineeringAnalyzer:
 class LinguisticAnalyzer:
     
     @staticmethod
-    def detect_tone_inconsistency(text: str) -> Tuple[float, List[str]]:
+    def detect_tone_inconsistency(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -525,7 +517,7 @@ class LinguisticAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_authority_reward_combo(text: str) -> Tuple[float, List[str]]:
+    def detect_authority_reward_combo(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -546,7 +538,7 @@ class LinguisticAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_phrase_combinations(text: str) -> Tuple[float, List[str]]:
+    def detect_phrase_combinations(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -572,7 +564,7 @@ class LinguisticAnalyzer:
         return min(score, 1.0), indicators
     
     @staticmethod
-    def detect_politeness_masking(text: str) -> Tuple[float, List[str]]:
+    def detect_politeness_masking(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -592,7 +584,7 @@ class LinguisticAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_structured_instructions(text: str) -> Tuple[float, List[str]]:
+    def detect_structured_instructions(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -611,7 +603,7 @@ class LinguisticAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_confidentiality_manipulation(text: str) -> Tuple[float, List[str]]:
+    def detect_confidentiality_manipulation(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -654,7 +646,7 @@ class ContextIntelligenceAnalyzer:
         
         return structure
     
-    def detect_clustered_attack(self, session_id: str, fingerprint: str) -> Tuple[bool, int]:
+    def detect_clustered_attack(self, session_id: str, fingerprint: str) -> tuple[bool, int]:
         self.session_fingerprints[fingerprint].append(session_id)
         
         count = len(self.session_fingerprints[fingerprint])
@@ -666,7 +658,7 @@ class ContextIntelligenceAnalyzer:
         return False, count
     
     @staticmethod
-    def detect_compliance_escalation(history: List, current_message: str) -> Tuple[float, List[str]]:
+    def detect_compliance_escalation(history: list, current_message: str) -> tuple[float, list[str]]:
         if not history or len(history) < 2:
             return 0.0, []
         
@@ -692,7 +684,7 @@ class ContextIntelligenceAnalyzer:
         return score, indicators
     
     @staticmethod
-    def calculate_suspicion_momentum(history: List, current_score: float) -> Tuple[float, List[str]]:
+    def calculate_suspicion_momentum(history: list, current_score: float) -> tuple[float, list[str]]:
         if not history or len(history) < 2:
             return 0.0, []
         
@@ -711,7 +703,7 @@ class ContextIntelligenceAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_url_context_mismatch(text: str, urls: List[str]) -> Tuple[float, List[str]]:
+    def detect_url_context_mismatch(text: str, urls: list[str]) -> tuple[float, list[str]]:
         if not urls:
             return 0.0, []
         
@@ -750,7 +742,7 @@ class ContextIntelligenceAnalyzer:
         return score, indicators
     
     @staticmethod
-    def calculate_money_urgency_ratio(text: str) -> Tuple[float, List[str]]:
+    def calculate_money_urgency_ratio(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -770,7 +762,7 @@ class ContextIntelligenceAnalyzer:
         return score, indicators
     
     @staticmethod
-    def detect_contradiction(text: str) -> Tuple[float, List[str]]:
+    def detect_contradiction(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -816,7 +808,7 @@ class ContextIntelligenceAnalyzer:
         return 0.0
     
     @staticmethod
-    def detect_scam_lifecycle_stage(history: List, current_message: str) -> Tuple[str, float]:
+    def detect_scam_lifecycle_stage(history: list, current_message: str) -> tuple[str, float]:
         stages = {
             'reconnaissance': 0.1, 
             'grooming': 0.2,
@@ -842,7 +834,7 @@ class ContextIntelligenceAnalyzer:
         return 'unknown', 0.0
     
     @staticmethod
-    def detect_keyword_proximity(text: str) -> Tuple[float, List[str]]:
+    def detect_keyword_proximity(text: str) -> tuple[float, list[str]]:
         indicators = []
         score = 0.0
         
@@ -890,7 +882,7 @@ class EdgeCaseHandler:
     HOMOGRAPH_CHARS = 'аеіорсухАВЕКМНОРСТХ'
     
     @staticmethod
-    def is_empty_or_too_short(message: str) -> Tuple[bool, Optional[str]]:
+    def is_empty_or_too_short(message: str) -> tuple[bool, str|None]:
         if not message or len(message.strip()) == 0:
             return True, "I didn't receive any message. Could you please try again?"
         
@@ -923,7 +915,7 @@ class EdgeCaseHandler:
         return False, None
     
     @staticmethod
-    def is_greeting(message: str) -> Tuple[bool, Optional[str]]:
+    def is_greeting(message: str) -> tuple[bool, str|None]:
         if re.match(EdgeCaseHandler.GREETING_PATTERNS, message.lower().strip()):
             return True, random.choice([
                 "Hello! How may I assist you?",
@@ -934,7 +926,7 @@ class EdgeCaseHandler:
         return False, None
     
     @staticmethod
-    def detect_and_decode_cipher(message: str) -> Optional[str]:
+    def detect_and_decode_cipher(message: str) -> str|None:
         if re.match(EdgeCaseHandler.CIPHER_PATTERNS['numeric'], message):
             numbers = re.findall(r'\d+', message)
             
@@ -967,7 +959,7 @@ class EdgeCaseHandler:
         return None
     
     @staticmethod
-    def truncate_long_message(message: str) -> Tuple[str, bool]:
+    def truncate_long_message(message: str) -> tuple[str, bool]:
         if len(message) <= EdgeCaseHandler.MAX_MESSAGE_LENGTH:
             return message, False
         
@@ -1026,7 +1018,7 @@ class LanguageHandler:
                 self.translator_type = None
                 logger.warning("No translation library available")
     
-    def detect_language(self, text: str) -> Tuple[str, str]:
+    def detect_language(self, text: str) -> tuple[str, str]:
         if not text or len(text.strip()) < 3:
             return 'en', 'English'
         
@@ -1101,7 +1093,7 @@ class LanguageHandler:
             return text
     
     @staticmethod
-    def _extract_urls(text: str) -> List[str]:
+    def _extract_urls(text: str) -> list[str]:
         try:
             return re.findall(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', text)
         except:
@@ -1152,7 +1144,7 @@ class RateLimiter:
         self.window_seconds = window_seconds
         self.requests = defaultdict(list)
     
-    def check_rate_limit(self, session_id: str) -> Tuple[bool, Optional[str]]:
+    def check_rate_limit(self, session_id: str) -> tuple[bool, str|None]:
         now = datetime.now()
         cutoff = now - timedelta(seconds=self.window_seconds)
         
@@ -1183,12 +1175,12 @@ class DetectionResult:
     is_scam: bool
     confidence: float
     category: ScamCategory
-    indicators: List[str]
+    indicators: list[str]
     urgency_score: float
     threat_level: str
-    impersonation_target: Optional[str] = None
-    lifecycle_stage: Optional[str] = None
-    advanced_scores: Dict[str, float] = field(default_factory=dict)
+    impersonation_target: str|None = None
+    lifecycle_stage: str|None = None
+    advanced_scores: dict[str, float] = field(default_factory=dict)
 
 
 
@@ -1332,7 +1324,7 @@ class AdvancedDetector:
         
         return min(score, 1.0)
     
-    def pattern_analysis(self, message: str, normalized_message: str) -> Tuple[float, List[str], Optional[str]]:
+    def pattern_analysis(self, message: str, normalized_message: str) -> tuple[float, list[str], str|None]:
         message_lower = message.lower()
         norm_lower = normalized_message.lower()
         
@@ -1425,7 +1417,7 @@ class AdvancedDetector:
         
         return min(score, 1.0), indicators, impersonation
     
-    def _detect_escalation(self, message: str, history: List | None):
+    def _detect_escalation(self, message: str, history: list | None):
         if not history:
             return 0.0
 
@@ -1486,7 +1478,7 @@ class AdvancedDetector:
 
         return min(score, 0.35)
     
-    def semantic_analysis(self, message: str) -> Tuple[float, ScamCategory]:
+    def semantic_analysis(self, message: str) -> tuple[float, ScamCategory]:
         message_lower = message.lower()
         
         category_scores = {
@@ -1595,7 +1587,7 @@ class AdvancedDetector:
     # 5. Apply legitimacy dampening (reduce false positives)
     # 6. Compute final confidence & classification
 
-    def detect(self, message: str, history: List|None = None, session_id: str = None) -> DetectionResult:
+    def detect(self, message: str, history: list|None = None, session_id: str = None) -> DetectionResult:
         
         normalized_message = self.text_normalizer.normalize_aggressive(message)
         
@@ -1828,7 +1820,7 @@ class AdvancedDetector:
             }
         )
     
-    def _analyze_context(self, history: List) -> float:
+    def _analyze_context(self, history: list) -> float:
         if len(history) < 2:
             return 0.0
         
@@ -1870,7 +1862,7 @@ class URLSecurityAnalyzer:
     
     HOMOGRAPH_CHARS = set('аеіорсухАВЕКМНОРСТХ')
     
-    def analyze_url_security(self, url: str) -> Dict[str, any]:
+    def analyze_url_security(self, url: str) -> dict[str, any]:
         try:
             url = url.strip()
             
@@ -2054,7 +2046,7 @@ class IntelligenceExtractor:
         
         return "+" + digits if digits else phone
     
-    def extract(self, text: str) -> Dict[str, List[str]]:
+    def extract(self, text: str) -> dict[str, list[str]]:
         intel = {
             'bankAccounts': [],
             'upiIds': [],
@@ -2189,9 +2181,9 @@ class Persona:
     tech_savviness: int
     gullibility: int
     anxiety_level: int
-    speech_patterns: List[str]
-    common_phrases: List[str]
-    vulnerabilities: List[str]
+    speech_patterns: list[str]
+    common_phrases: list[str]
+    vulnerabilities: list[str]
     backstory: str
     language_style: str
     emotional_state: str = "neutral"
@@ -2221,7 +2213,7 @@ class PersonaType(Enum):
 
 class PersonaLibrary:
     @staticmethod
-    def get_personas() -> Dict[PersonaType, Persona]:
+    def get_personas() -> dict[PersonaType, Persona]:
         return {
             PersonaType.ELDERLY: Persona(
                 name="Rajeshwari",
@@ -2350,9 +2342,9 @@ class ConversationState:
     turn_count: int = 0
     escalation_stage: int = 1
     trust_level: float = 0.3
-    extracted_intel: Dict = field(default_factory=dict)
+    extracted_intel: dict = field(default_factory=dict)
     scammer_emotion: str = "confident"
-    conversation_notes: List[str] = field(default_factory=list)
+    conversation_notes: list[str] = field(default_factory=list)
     last_response: str = ""
     callback_sent: bool = False
     emotional_drift: float = 0.0
@@ -2429,11 +2421,11 @@ class AdvancedAgent:
             "Arjun_2_refund_scam": "Process kya hai exactly? Short mein batao."
         }
     
-    def get_cached_response(self, persona_name: str, turn: int, scam_type: str) -> Optional[str]:
+    def get_cached_response(self, persona_name: str, turn: int, scam_type: str) -> str|None:
         cache_key = f"{persona_name}_{turn}_{scam_type}"
         return self.response_cache.get(cache_key)
     
-    def get_vocabulary_for_stage(self, persona_name: str, turn: int) -> List[str]:
+    def get_vocabulary_for_stage(self, persona_name: str, turn: int) -> list[str]:
         if persona_name not in self.VOCABULARY_VARIANTS:
             return []
         
@@ -2460,7 +2452,7 @@ class AdvancedAgent:
 
     def build_advanced_prompt(self, 
                             message: str, 
-                            history: List,
+                            history: list,
                             state: ConversationState) -> list[dict[str, str]]:
         
         persona = state.persona
@@ -2594,8 +2586,8 @@ EXTRACTION_STYLE based on personality:
     
     async def generate_response(self, 
                             message: str, 
-                            history: List,
-                            state: ConversationState) -> Tuple[str, float]:
+                            history: list,
+                            state: ConversationState) -> tuple[str, float]:
         
         persona = state.persona
         turn = state.turn_count + 1
@@ -3008,7 +3000,7 @@ EXTRACTION_STYLE based on personality:
         if state.extracted_intel['bankAccounts']:
             state.escalation_stage = max(state.escalation_stage, 4)
 
-session_store: Dict[str, ConversationState] = {}
+session_store: dict[str, ConversationState] = {}
 detector = AdvancedDetector()
 extractor = IntelligenceExtractor()
 agent = AdvancedAgent()
@@ -3022,24 +3014,24 @@ class Message(BaseModel):
     timestamp: int
 
 class Metadata(BaseModel):
-    channel: Optional[str] = "SMS"
-    language: Optional[str] = "English"
-    locale: Optional[str] = "IN"
+    channel: str|None = "SMS"
+    language: str|None = "English"
+    locale: str|None = "IN"
 
 class IncomingRequest(BaseModel):
     sessionId: str
     message: Message
-    conversationHistory: List[Message] = Field(default_factory=list)
-    metadata: Optional[Metadata] = None
+    conversationHistory: list[Message] = Field(default_factory=list)
+    metadata: Metadata|None = None
 
 class FinalOutput(BaseModel):
     sessionId: str
     scamDetected: bool
     totalMessagesExchanged: int
-    extractedIntelligence: Dict[str, List[str]]
+    extractedIntelligence: dict[str, list[str]]
     agentNotes: str
     status: str = "completed"
-    engagementMetrics: Optional[Dict] = None
+    engagementMetrics: dict|None = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -3071,22 +3063,6 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-from pydantic import BaseModel, ValidationError
-
-class PhoneNumber(BaseModel):
-    country_code_with_plus: str|None
-    ten_digit_num: int
-
-class JournalResponse(BaseModel):
-    bank_account_numbers: list[int]|None
-    upi_ids: list[str]|None
-    links: list[str]|None
-    suspicious_keywords: list[str]|None
-    email_ids: list[str]|None
-    monetory_amounts: list[float]|None
-    phone_numbers: list[PhoneNumber]|None
-    conversation_summary: str
-
 # FINAL CALLBACK HANDLER
 # Sends extracted intelligence to evaluation server.
 #
@@ -3095,7 +3071,7 @@ class JournalResponse(BaseModel):
 # - Retries implemented (3 attempts)
 # - Failure here may result in scoring penalty
 
-async def send_final_callback(session_id: str, history: List[Message], state: ConversationState):
+async def send_final_callback(session_id: str, history: list[Message], state: ConversationState):
     if state.callback_sent:
         logger.info(f"Callback already sent for {session_id}")
         return True
@@ -3107,25 +3083,18 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
     
     sys_prompt = f"You are a journalist. You are provided a conversation summary snippet of a Scammer trying to scam a user. Your Job is to summarize the SCAMMER's exact intent into 1 to 5 lines. Also provide all the details the scammer has provided (phone, UPI, links, bank accounts, email addresses, monetory amounts). For summary: DO NOT overflow, STAY WITHIN 5 LINES. Content: \n{prompt}."
 
-    llm_extracted_data: JournalResponse|None = None
     agent_notes = f"Scam detected with confidence {state.detection_confidence}. Extracted {len(state.extracted_intel.get('phoneNumbers', []))} phone numbers, {len(state.extracted_intel.get('upiIds', []))} UPI IDs."
-    model_response = ""
     try:
         resp = await asyncio.wait_for(
                         asyncio.to_thread(
                             ollama.generate,
                             model=OLLAMA_MODEL_SMALL,
                             prompt=sys_prompt,
-                            options={"temperature": 0.7, "num_predict": 1024},
-                            format=JournalResponse.model_json_schema(),
+                            options={"temperature": 0.7, "num_predict": 256},
                         ),
                         timeout=8
                     )
-        model_response = resp.response
         agent_notes = resp.response
-        llm_extracted_data = JournalResponse.model_validate_json(model_response)
-    except ValidationError as e:
-        logger.warning(f"FINAL OUTPUT: LLM Model output couldn't be converted to JSON: \n\"\"\"{model_response}\"\"\"\nError: {e}")
     except (asyncio.TimeoutError, TimeoutError) as e:
         logger.warning(f"FINAL OUTPUT: LLM Timed out: {e}")
 
@@ -3135,39 +3104,6 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
     links: list = state.extracted_intel.get('phishingLinks', [])
     email_adds: list = state.extracted_intel.get('emailAddresses', [])
     suspicious_keywords: list = state.extracted_intel.get('suspiciousKeywords', [])
-
-    if llm_extracted_data is not None:
-        if llm_extracted_data.bank_account_numbers is not None:
-            for i in llm_extracted_data.bank_account_numbers:
-                if i not in bank_accs:
-                    bank_accs.append(i)
-
-        if llm_extracted_data.upi_ids is not None:
-            for i in llm_extracted_data.upi_ids:
-                if i not in upi_ids:
-                    upi_ids.append(i)
-
-        if llm_extracted_data.links is not None:
-            for i in llm_extracted_data.links:
-                if i not in links:
-                    links.append(i)
-
-        if llm_extracted_data.email_ids is not None:
-            for i in llm_extracted_data.email_ids:
-                if i not in email_adds:
-                    email_adds.append(i)
-
-        if llm_extracted_data.suspicious_keywords is not None:
-            for i in llm_extracted_data.suspicious_keywords:
-                if i not in suspicious_keywords:
-                    suspicious_keywords.append(i)
-
-        if llm_extracted_data.phone_numbers is not None:
-            for i in llm_extracted_data.phone_numbers:
-                if i not in phone_numms:
-                    phone_numms.append(f"{i.country_code_with_plus}-{i.ten_digit_num}")
-
-        agent_notes = llm_extracted_data.conversation_summary
 
     engagement_duration = (datetime.now() - state.conversation_start_time).total_seconds()
 
@@ -3790,5 +3726,4 @@ async def explain_session(session_id: str, x_api_key: str = Header(..., alias="x
 
 if __name__ == "__main__":
     import uvicorn
-    port = int(os.getenv("PORT", 8080))
-    uvicorn.run(app, host=os.getenv("HOST", "0.0.0.0"), port=port)
+    uvicorn.run(app, host=HOST, port=PORT)
