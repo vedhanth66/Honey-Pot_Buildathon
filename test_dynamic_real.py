@@ -11,7 +11,7 @@ from typing import Dict, List
 # ============================================================
 
 HONEYPOT_URL = "https://tensortitansbuildathon.xyz/api/honeypot"
-API_KEY = "Honey-Pot_Buildathon-123456"
+API_KEY = "Honey-Pot_Buildathon-1234"
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "gemma3:12b-it-qat"

@@ -7,7 +7,7 @@ from datetime import datetime
 
 API_URL = 'https://tensortitansbuildathon.xyz/'
 HEALTH_URL = API_URL + "health"
-API_KEY = "Honey-Pot_Buildathon-123456"
+API_KEY = "Honey-Pot_Buildathon-1234"
 
 class Colors:
     HEADER = '\033[95m'

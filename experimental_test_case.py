@@ -6,7 +6,7 @@ from typing import List, Dict
 from datetime import datetime
 
 API_URL = 'https://tensortitansbuildathon.xyz/'
-API_KEY = "Honey-Pot_Buildathon-123456"
+API_KEY = "Honey-Pot_Buildathon-1234"
 
 # Simple test cases - one per improvement
 TESTS = [
