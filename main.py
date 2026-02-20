@@ -2011,7 +2011,7 @@ class IntelligenceExtractor:
             r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4,6}\b'
         ],
         'upi_ids': [
-            r'\b[\w\.-]+@(?:paytm|oksbi|okicici|okaxis|okhdfcbank|okbizaxis|ybl|ibl|apl|axl)\b',
+            r'\b[\w.\-]+@[\w.\-]+\b',
             r'\b\d{10}@[\w]+\b'
         ],
         'phone_numbers': [
@@ -2079,6 +2079,8 @@ class IntelligenceExtractor:
                     for m in matches:
                         cleaned = m.replace('-', '').replace(' ', '')
                         if re.fullmatch(r'[6-9]\d{9}', cleaned):
+                            continue
+                        if len(cleaned) < 9 or len(cleaned) > 18:
                             continue
                         intel['bankAccounts'].append(cleaned)
                 except Exception as e:
@@ -2174,6 +2176,12 @@ class IntelligenceExtractor:
         except Exception as e:
             logger.error(f"Critical extraction error: {e}")
         
+        real_emails = set(intel['emailAddresses'])
+        intel['upiIds'] = [
+            u for u in intel['upiIds']
+            if u not in real_emails and '.' not in u.split('@')[-1]
+        ]
+
         return intel
 
 
@@ -3129,13 +3137,13 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
                             options={"temperature": 0.7, "num_predict": 1024},
                             format=JournalResponse.model_json_schema(),
                         ),
-                        timeout=5
+                        timeout=4
                     )
         model_response = resp.response
         llm_extracted_data = JournalResponse.model_validate_json(model_response)
     except ValidationError as e:
         logger.warning(f"FINAL OUTPUT: LLM Model output couldn't be converted to JSON: \n\"\"\"{model_response}\"\"\"\nError: {e}")
-    except TimeoutError as e:
+    except (asyncio.TimeoutError, TimeoutError) as e:
         logger.warning(f"FINAL OUTPUT: LLM Timed out: {e}")
 
     agent_notes = f"Scam detected with confidence {state.detection_confidence}. Extracted {len(state.extracted_intel.get('phoneNumbers', []))} phone numbers, {len(state.extracted_intel.get('upiIds', []))} UPI IDs."
