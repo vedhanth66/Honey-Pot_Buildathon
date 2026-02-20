@@ -1,6 +1,6 @@
 import re
 
-from ..schemes import DetectionResult, ScamCategory
+from schemes import DetectionResult, ScamCategory
 
 from .advanced_pattern_detector import AdvancedPatternDetector
 from .advanced_text_normalizer import AdvancedTextNormalizer
