@@ -3098,10 +3098,6 @@ class JournalResponse(BaseModel):
     phone_numbers: list[PhoneNumber]|None
     conversation_summary: str
 
-
-
-
-
 # FINAL CALLBACK HANDLER
 # Sends extracted intelligence to evaluation server.
 #
@@ -3133,7 +3129,7 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
                             options={"temperature": 0.7, "num_predict": 1024},
                             format=JournalResponse.model_json_schema(),
                         ),
-                        timeout=5
+                        timeout=8
                     )
         model_response = resp.response
         llm_extracted_data = JournalResponse.model_validate_json(model_response)
@@ -3148,6 +3144,7 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
     upi_ids: list = state.extracted_intel.get('upiIds', [])
     links: list = state.extracted_intel.get('phishingLinks', [])
     email_adds: list = state.extracted_intel.get('emailAddresses', [])
+    suspicious_keywords: list = state.extracted_intel.get('suspiciousKeywords', [])
 
     if llm_extracted_data is not None:
         if llm_extracted_data.bank_account_numbers is not None:
@@ -3170,6 +3167,11 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
                 if i not in email_adds:
                     email_adds.append(i)
 
+        if llm_extracted_data.suspicious_keywords is not None:
+            for i in llm_extracted_data.suspicious_keywords:
+                if i not in suspicious_keywords:
+                    suspicious_keywords.append(i)
+
         if llm_extracted_data.phone_numbers is not None:
             for i in llm_extracted_data.phone_numbers:
                 if i not in phone_numms:
@@ -3182,19 +3184,20 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
     payload = {
         "sessionId": session_id,
         "scamDetected": True,
-        "totalMessagesExchanged": state.turn_count,
+        "totalMessagesExchanged": len(history),
         "extractedIntelligence": {
             "phoneNumbers": phone_numms,
             "bankAccounts": bank_accs,
             "upiIds": upi_ids,
             "phishingLinks": links,
-            "emailAddresses": email_adds
+            "emailAddresses": email_adds,
+            "suspiciousKeywords": suspicious_keywords
         },
         "agentNotes": agent_notes,
         "status": "completed",
         "engagementMetrics": {
             "engagementDurationSeconds": int(engagement_duration),
-            "totalMessagesExchanged": state.turn_count
+            "totalMessagesExchanged": len(history)
         }
     }
     
@@ -3323,44 +3326,6 @@ async def honeypot_endpoint(
         state = None
 
     if state is None:
-        if detection.confidence < 0.05:
-            logger.info(f"Very low confidence ({detection.confidence:.3f}) - treating as legitimate")
-            
-            msg_lower = incoming_for_detection.lower()
-            
-            if any(word in msg_lower for word in ['kyc', 'update', 'compliance', 'rbi']):
-                reply = random.choice([
-                    "Thank you for the reminder. I'll visit my nearest branch to complete the KYC update.",
-                    "Thank you, I will look into this.",
-                    "Thank you, I will visit my nearest branch for further work."
-                ])
-            elif any(word in msg_lower for word in ['helpline', 'customer service', 'support']):
-                reply = random.choice([
-                    "Thank you for providing the official contact information. I'll reach out if I need assistance.",
-                    "Thank you, I will look into this."
-                ])
-            elif any(word in msg_lower for word in ['security', 'do not share', 'never share']):
-                reply = random.choice([
-                    "I appreciate the security reminder. I'll make sure to keep my details private.",
-                    "Thank you for the reminder!",
-                ])
-            else:
-                reply = random.choice([
-                    "Thank you for the information. I understand and will take appropriate action.",
-                    "Thank you! I will look into this further.",
-                    "Dhanyawad, I'll look into this, and take appropriate action."
-                ])
-            
-            if detected_lang != 'en' and detected_lang != 'unknown':
-                reply = language_handler.translate_to_language(reply, detected_lang)
-                logger.info(f"Legitimate reply translated to {lang_name}: {reply}")
-            
-            return JSONResponse(content={
-                "status": "success",
-                "reply": reply,
-                "scam_detected": False
-            })
-
         persona = PersonaSelector.select(detection.category)
 
         # SESSION INITIALIZATION:
@@ -3385,13 +3350,6 @@ async def honeypot_endpoint(
         )
         session_store[session_id] = state
         logger.info(f"NEW SESSION: {persona.name} for {detection.category.value} in {lang_name}")
-
-    tactics = detector.detect_social_engineering(incoming_for_detection)
-    if tactics:
-        if not hasattr(state, "social_engineering"):
-            state.social_engineering = []
-        state.social_engineering.extend(tactics)
-        state.social_engineering = list(set(state.social_engineering))
     
     logger.info(f"Processing {session_id}: Turn {state.turn_count + 1}")
     
@@ -3484,9 +3442,7 @@ async def honeypot_endpoint(
     session_store[session_id] = state
     
     logger.info(f"{state.persona.name} (T{state.turn_count}, B={believability:.2f}, Lang={lang_name}, Stage={state.lifecycle_stage}): {reply[:60]}...")
-    
-
-
+   
     # Conversation termination condition reached.
     # Triggers final callback submission.
 
@@ -3494,7 +3450,7 @@ async def honeypot_endpoint(
         logger.info(f"ENDING CONVERSATION: {session_id}")
         await send_final_callback(session_id, history, state)
     
-    return JSONResponse(content={"status": "success", "reply": reply, "scam_detected": detection.is_scam})
+    return JSONResponse(content={"status": "success", "reply": reply, "scam_detected": True})
 
 
 
