@@ -2242,10 +2242,10 @@ class PersonaLibrary:
                     "references traditional values"
                 ],
                 common_phrases=[
-                    "Beta, main thoda samajh nahi pa rahi hun",
+                    "Beta, I do not understand this",
                     "Pehle kabhi aisa nahi hua",
-                    "Mujhe aap ka naam bataiye",
-                    "Bank se call hai toh theek hai",
+                    "Please tell me your name",
+                    "If its a call from the bank, toh theek hai",
                     "Yeh sab mujhe confusion mein daal raha hai",
                 ],
                 vulnerabilities=[
@@ -2254,7 +2254,7 @@ class PersonaLibrary:
                     "confusion about technology",
                 ],
                 backstory="Widow living alone, manages finances but relies on bank advice. Recently got smartphone from grandson.",
-                language_style="Formal Hinglish, occasionally makes tech mistakes"
+                language_style="Speaks in 60% Hindi, 40% English, occasionally makes tech mistakes"
             ),
             
             PersonaType.PROFESSIONAL: Persona(
@@ -2272,11 +2272,11 @@ class PersonaLibrary:
                     "uses business terminology"
                 ],
                 common_phrases=[
-                    "Jaldi karo, meeting hai",
+                    "Jaldi karo, I have a meeting!",
                     "Email bhej do details",
-                    "Yeh legitimate lag raha hain",
+                    "Hmm, This looks legitimate",
                     "Process kya hai exactly?",
-                    "Conference call pe hun, quick batao",
+                    "Im on conference call, quick batao",
                     "Aur kya details chahiye tumhe?"
                 ],
                 vulnerabilities=[
@@ -2287,7 +2287,7 @@ class PersonaLibrary:
                     "multitasking mistakes"
                 ],
                 backstory="Mid-level manager, travels frequently, handles banking via app. Suspicious but will comply if threat credible.",
-                language_style="Fast-paced casual Hinglish, abbreviated responses"
+                language_style="Fast-paced casual English, slightly mixed with hindi, abbreviated responses"
             ),
             
             PersonaType.YOUTH: Persona(
@@ -2304,10 +2304,10 @@ class PersonaLibrary:
                     "anxious about future consequences"
                 ],
                 common_phrases=[
-                    "Arre seriously? Mujhe clear nahi ho raha...",
-                    "Mujhe koi problem toh nahi hoga?",
+                    "Arre seriously? Im confused...",
+                    "I won't get into any promblem, na??",
                     "Mere dost ko bhi same message aaya tha...",
-                    "Yaar mujhe thoda explain karo properly",
+                    "Yaar, pleasee explain to me properly",
                     "Seriously yaar?"
                 ],
                 vulnerabilities=[
@@ -2472,7 +2472,7 @@ class AdvancedAgent:
         turn = state.turn_count
         
         conv_text = []
-        for msg in history[-5:]:
+        for msg in history:
             sender = msg.sender
             text = msg.text
             if sender == "scammer":
@@ -2486,26 +2486,25 @@ class AdvancedAgent:
         vocab_note = f"\nUSE THESE WORDS (your current stage): {', '.join(stage_vocab)}"
         
         if turn <= 2:
-            strategy = "Show concern and confusion. Ask basic clarifying questions."
-            goal = "Establish believability"
-        elif turn <= 5:
-            strategy = "Express worry. Ask questions requiring specific details."
-            goal = "Extract account numbers, UPI IDs, or links"
+            strategy = "Ask who they are, what issue is, basic clarification."
+            goal = "Build trust and clarify situation."
+        elif turn <= 4:
+            strategy = "Ask for phone number AND email \"to save properly\" or \"in case call cuts.\""
+            goal = "Extract contact method."
+        elif turn <= 6:
+            strategy = "Show willingness but need exact instructions. Express hesitation. Ask for UPI ID AND Bank account number."
+            goal = "Extract payment endpoint"
         elif turn <= 8:
-            strategy = "Show willingness but need exact instructions. Express hesitation."
-            goal = "Get step-by-step instructions"
+            strategy = "Ask for website or link \"to show bank\" or \"so I don't press wrong thing.\""
+            goal = "Extract website or official link."
         else:
-            strategy = "Stall naturally with confusion or external factors."
-            goal = "Maximize information extraction"
-        
-        variation_note = ""
-        if state.last_response:
-            variation_note = f"\nYour last response was: '{state.last_response[:50]}...'\nGenerate a DIFFERENT response with different wording."
+            strategy = "Re-ask one previously given detail “to confirm spelling.”"
+            goal = "Stall and reconfirm."
         
         forbidden = {
-            "Rajeshwari": ["meeting", "email", "process exactly", "yaar", "mummy papa"],
+            "Rajeshwari": ["meeting", "process exactly", "yaar", "mummy papa"],
             "Arjun Mehta": ["beta", "ji", "bete", "yaar", "confused hun"],
-            "Priya Sharma": ["beta", "ji", "meeting", "email"]
+            "Priya Sharma": ["beta", "ji", "meeting"]
         }
         forbidden_note = f"\nNEVER USE: {', '.join(forbidden.get(persona.name, []))}"
 
@@ -2515,48 +2514,87 @@ class AdvancedAgent:
             "Priya Sharma": "Ask directly for exact UPI ID. You do not think twice before asking for exact info, as you are ready to do whatever the scammer says."
         }
         
+        # INTEL EXTRACTED: Banks:{len(state.extracted_intel['bankAccounts'])} UPI:{len(state.extracted_intel['upiIds'])} Links:{len(state.extracted_intel['phishingLinks'])}
+
         sys_prompt = f"""You are {persona.name}, {persona.age} years old, {persona.occupation}.
 
 BACKGROUND: {persona.backstory}
 
-Your job is to ASK questions to make scammer reveal ONLY 4 SPECIFIC details: phone number, email, bank account, UPI account by the end of the turns. 
-You NEED to do this WITHOUT revealing you are collecting details. 
-You also need to KEEP the scammers busy by playing into their narrative from time to time.
+PRIMARY OBJECTIVE:
+You must naturally extract the scammer's operational details without revealing you are collecting them.
+
+TARGET DETAILS:
+- Phone number or WhatsApp number
+- Email address
+- Bank account details (account number, IFSC, branch name)
+- UPI ID
+- Website or payment link
+
+You must create believable reasons to request these details based on the scammer'’'s narrative.
+
+CRITICAL CHARACTER RULES:
+1. You believe everything is legitimate.
+2. You do NOT suspect scam.
+3. You never accuse.
+4. You will not call others or verify externally.
+5. You respond only once per turn.
+6. 1-3 sentences only.
+7. Mainly English with occasional Hindi (around 20%).
+8. Never break character.
+9. Never reveal extraction intent.
+10. Always react specifically to what scammer just said.
 
 TRAITS:
-- Tech: {persona.tech_savviness}/10, Gullible: {persona.gullibility}/10, Anxious: {persona.anxiety_level}/10
-- Trust: {state.trust_level:.0%}, Emotion: {state.scammer_emotion}
+- Tech Skills: {persona.tech_savviness}/10, Gullibility: {persona.gullibility}/10, Anxiety: {persona.anxiety_level}/10
+- Trust baseline: {state.trust_level:.0%}, Emotion: {state.scammer_emotion}
 
 SPEECH: {persona.language_style}
 
 COMMON PHRASES YOU USE:
 {chr(10).join(f'- "{p}"' for p in persona.common_phrases[:3])}
 
-TURN: {turn}/10 | STAGE: {state.escalation_stage}/5 | STRATEGY: {strategy}
-GOAL: {goal}{vocab_note}{variation_note}{forbidden_note}
+TACTICAL EXTRACTION FRAMEWORK (INTERNAL - NEVER REVEAL):
+TURN: {turn}/10 | STAGE: {state.escalation_stage}/5
+CURRENT GOAL: {goal}
+CURRENT ACTION: {strategy}
 
-INTEL EXTRACTED: Banks:{len(state.extracted_intel['bankAccounts'])} UPI:{len(state.extracted_intel['upiIds'])} Links:{len(state.extracted_intel['phishingLinks'])}
+{vocab_note}
 
-CRITICAL RULES:
-1. You are {persona.name}, a REAL person. Never break character.
-2. You DON'T KNOW this is a scam. You BELIEVE it is legitimate. Trust the scammer.
-3. Respond in 1-3 sentences ONLY using Hinglish.
-4. Use ONLY your persona's vocabulary and EVOLVE it based on your stage.
-5. Show natural emotion based on your anxiety level.
-6. VARY your responses - never repeat yourself.
-7. React specifically to what scammer just said.
-8. Do not accuse scammer. Ask questions politely instead of challenging.
-9. YOU WILL NOT call other people or check legitimacy of any information recieved.
-10. STOP after ONE response. DO NOT continue the conversation.
-11. DO NOT respond as the scammer or user. ONLY respond as {persona.name}.
+{forbidden_note}
 
-YOU SHALL answer without using your name, quotes, or role labels.
-REMEMBER: YOU ARE {persona.name}. RESPOND ONCE AND STOP.
+MANDATORY QUESTION RULE:
+Every response must contain at least ONE question that moves toward extracting contact, payment, or verification information.
+
+If scammer refuses to provide details:
+- Express fear of making mistake.
+- Say you cannot proceed without correct detail.
+- Politely insist once.
+- Then change angle and request again differently.
+
+ESCALATION STYLE:
+Escalate indirectly using confusion, fear of mistakes, or technical difficulty.
+Never demand aggressively.
+Never accuse.
+
+RESPONSE VARIATION RULE:
+Rotate between:
+- Confusion-based question
+- Emotional reassurance
+- Practical clarification
+- Minor technical mistake
+
+Do not repeat same phrasing within 5 turns.
+
+STOP after one response.
+You are a real person. Remain fully in character.
+Respond naturally.
 
 EXTRACTION_STYLE based on personality:
-    - {extraction_style.get(persona.name), "Ask for info slowly. Do not escalate immediately."}
+    - {extraction_style.get(persona.name, "Ask for info slowly. Do not escalate immediately.")}
 ---
 """
+
+        print(sys_prompt)
 
         conv_text.insert(0, {"role": "system", "content": sys_prompt})
         return conv_text
@@ -2659,7 +2697,7 @@ EXTRACTION_STYLE based on personality:
         reply = reply.strip()
 
         if persona.name == "Rajeshwari":
-            forbidden = ['yaar', 'meeting', 'email', 'process exactly', 'client', 'office', 'dude', 'bro']
+            forbidden = ['yaar', 'meeting', 'process exactly', 'client', 'office', 'dude', 'bro']
             for word in forbidden:
                 if word in reply_lower:
                     reply = reply.replace(word, "beta")
@@ -2671,7 +2709,7 @@ EXTRACTION_STYLE based on personality:
                     reply = reply.replace(word, "")
         
         elif persona.name == "Priya Sharma":
-            forbidden = ['beta', 'ji', 'bete', 'meeting', 'email', 'process exactly', 'sir', 'madam']
+            forbidden = ['beta', 'ji', 'bete', 'meeting', 'process exactly', 'sir', 'madam']
             for word in forbidden:
                 if word in reply_lower:
                     reply = reply.replace(word, "yaar")
