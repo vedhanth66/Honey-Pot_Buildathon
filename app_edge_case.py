@@ -1123,7 +1123,6 @@ class IntelligenceExtractor:
                         intel['urlRiskAnalysis'].append({
                             'url': url,
                             'risk_score': 50,
-                            'issues': ['Analysis error'],
                             'is_suspicious': True,
                             'threat_level': 'medium'
                         })

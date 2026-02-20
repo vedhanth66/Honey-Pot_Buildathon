@@ -2011,8 +2011,7 @@ class IntelligenceExtractor:
             r'\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4,6}\b'
         ],
         'upi_ids': [
-            r'\b[\w\.-]+@(?:paytm|oksbi|okicici|okaxis|okhdfcbank|okbizaxis|ybl|ibl|apl|axl)\b',
-            r'\b\d{10}@[\w]+\b'
+            r'[a-zA-Z0-9._-]+@[a-zA-Z]+(?=\s|$)',
         ],
         'phone_numbers': [
             r'(?:\+?[0-9]{1,3}[-\s\.]?)?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}',
@@ -2044,17 +2043,16 @@ class IntelligenceExtractor:
     def normalize_phone(self, phone: str) -> str:
         digits = re.sub(r'\D', '', phone)
         
-        if len(digits) == 10 and digits[0] in '6789':
+        if len(digits) == 10:
             return "+91-" + digits
         elif len(digits) == 11 and digits[0] == '0':
             return "+91-" + digits[1:]
-        elif len(digits) == 12 and digits[:2] == '91':
-            return "+" + digits
+        elif len(digits) == 12:
+            return "+" + digits[:2] + "-" + digits[2:]
         elif len(digits) == 13 and digits[0] == '0':
-            return "+91" + digits[3:]
+            return "+" + digits[1:3] + "-" + digits[3:]
         elif len(digits) >= 10:
-            last_10 = digits[-10:]
-            return "+91-" + last_10
+            return "+" + digits[:-10] + "-" + digits[-10:]
         
         return "+" + digits if digits else phone
     
@@ -2593,8 +2591,6 @@ EXTRACTION_STYLE based on personality:
     - {extraction_style.get(persona.name, "Ask for info slowly. Do not escalate immediately.")}
 ---
 """
-
-        print(sys_prompt)
 
         conv_text.insert(0, {"role": "system", "content": sys_prompt})
         return conv_text
@@ -3400,32 +3396,6 @@ async def honeypot_endpoint(
     if any(new_intel.values()):
         logger.info(f"Intel extracted: {sum(len(v) if isinstance(v, list) else 0 for v in new_intel.values())} items")
     
-    # for key in state.extracted_intel:
-    #     if key in new_intel:
-    #         if isinstance(state.extracted_intel[key], list):
-    #             if key == "urlRiskAnalysis":
-    #                 existing_urls = {item['url'] for item in state.extracted_intel[key] if isinstance(item, dict)}
-    #                 for item in new_intel[key]:
-    #                     if isinstance(item, dict) and item.get('url') not in existing_urls:
-    #                         state.extracted_intel[key].append(item)
-    #             else:
-    #                 state.extracted_intel[key].extend(new_intel[key])
-    #                 state.extracted_intel[key] = list(dict.fromkeys(state.extracted_intel[key]))
-    #         else:
-    #             state.extracted_intel[key] = new_intel[key]
-
-    # Force merge all intel fields
-    # for key in state.extracted_intel:
-    #     if key in new_intel and new_intel[key]:
-    #         current_set = set(state.extracted_intel.get(key, []))
-    #         new_set = set(new_intel[key])
-    #         state.extracted_intel[key] = list(current_set.union(new_set))
-
-    
-
-
-
-
     # Merge newly extracted intelligence into session state.
     # Handles:
     # - Deduplication of lists

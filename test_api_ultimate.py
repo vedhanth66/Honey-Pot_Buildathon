@@ -7,7 +7,7 @@ from datetime import datetime
 
 API_URL = 'https://tensortitansbuildathon.xyz/'
 
-API_URL = 'http://127.0.0.1:8080/'
+# API_URL = 'http://127.0.0.1:8080/'
 HEALTH_URL = API_URL + "health"
 API_KEY = "Honey-Pot_Buildathon-1234"
 
