@@ -67,6 +67,7 @@ logger = logging.getLogger(__name__)
 
 API_KEY = os.getenv("API_KEY", "Honey-Pot_Buildathon-123456")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3:4b-it-qat")
+OLLAMA_MODEL_SMALL = os.getenv("OLLAMA_MODEL_SMALL", "gemma3:4b-it-qat")
 
 
 
@@ -3124,9 +3125,9 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
         resp = await asyncio.wait_for(
                         asyncio.to_thread(
                             ollama.generate,
-                            model=OLLAMA_MODEL,
+                            model=OLLAMA_MODEL_SMALL,
                             prompt=sys_prompt,
-                            options={"temperature": 0.7, "num_predict": 1024},
+                            options={"temperature": 0.5, "num_predict": 512},
                             format=JournalResponse.model_json_schema(),
                         ),
                         timeout=8
@@ -3180,6 +3181,8 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
         agent_notes = llm_extracted_data.conversation_summary
 
     engagement_duration = (datetime.now() - state.conversation_start_time).total_seconds()
+
+    print(history, len(history))
 
     payload = {
         "sessionId": session_id,
