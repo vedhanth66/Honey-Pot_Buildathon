@@ -3107,6 +3107,7 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
     sys_prompt = f"You are a journalist. You are provided a conversation summary snippet of a Scammer trying to scam a user. Your Job is to summarize the SCAMMER's exact intent into 1 to 5 lines. Also provide all the details the scammer has provided (phone, UPI, links, bank accounts, email addresses, monetory amounts). For summary: DO NOT overflow, STAY WITHIN 5 LINES. Content: \n{prompt}."
 
     llm_extracted_data: JournalResponse|None = None
+    agent_notes = f"Scam detected with confidence {state.detection_confidence}. Extracted {len(state.extracted_intel.get('phoneNumbers', []))} phone numbers, {len(state.extracted_intel.get('upiIds', []))} UPI IDs."
     model_response = ""
     try:
         resp = await asyncio.wait_for(
@@ -3127,7 +3128,6 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
     except (asyncio.TimeoutError, TimeoutError) as e:
         logger.warning(f"FINAL OUTPUT: LLM Timed out: {e}")
 
-    agent_notes = f"Scam detected with confidence {state.detection_confidence}. Extracted {len(state.extracted_intel.get('phoneNumbers', []))} phone numbers, {len(state.extracted_intel.get('upiIds', []))} UPI IDs."
     bank_accs: list = state.extracted_intel.get('bankAccounts', [])
     phone_numms: list = state.extracted_intel.get('phoneNumbers', [])
     upi_ids: list = state.extracted_intel.get('upiIds', [])
