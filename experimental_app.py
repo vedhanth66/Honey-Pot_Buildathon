@@ -589,7 +589,7 @@ class ContextIntelligenceAnalyzer:
             if kw in text_lower:
                 keyword_sequence.append(kw)
         
-        has_url = bool(re.search(r'https?://', text))
+        has_url = bool(re.search(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', text))
         
         sentences = re.split(r'[.!?]+', text)
         structure = f"{len(sentences)}sent_{'url' if has_url else 'nourl'}_{'_'.join(keyword_sequence[:3])}"
@@ -1037,8 +1037,7 @@ class LanguageHandler:
     @staticmethod
     def _strip_urls(text: str) -> str:
         try:
-            text = re.sub(r'https?://[^\s]+', '', text)
-            text = re.sub(r'www\.[^\s]+', '', text)
+            text = re.sub(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', '', text)
             return text.strip()
         except:
             return text
@@ -1046,7 +1045,7 @@ class LanguageHandler:
     @staticmethod
     def _extract_urls(text: str) -> List[str]:
         try:
-            return re.findall(r'https?://[^\s]+', text)
+            return re.findall(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', text)
         except:
             return []
     
@@ -1316,7 +1315,7 @@ class AdvancedDetector:
             indicators.append(f"URGENCY: {urgency_count} markers")
             score += min(urgency_count * 0.20, 0.50)
         
-        urls = re.findall(r'https?://[^\s]+', message)
+        urls = re.findall(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', message)
         for url in urls:
             try:
                 url_analysis = self.url_analyzer.analyze_url_security(url)
@@ -1879,14 +1878,10 @@ class IntelligenceExtractor:
             r'\b\d{10}@[\w]+\b'
         ],
         'phone_numbers': [
-            r'\+?91[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}',
-            r'\+?91[\s-]?\d{10}',
-            r'\b0?91[\s-]?\d{10}\b',
-            r'\b[6-9]\d[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}\b',
-            r'\b[6-9]\d{9}\b'
+            r'(?:\+?[0-9]{1,3}[-\s\.]?)?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}',
         ],
         'urls': [
-            r'https?://[^\s<>"{}|\\^`\[\]]+[^\s<>"{}|\\^`\[\].,]'
+            r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)',
         ],
         'ifsc_codes': [
             r'\b[A-Z]{4}0[A-Z0-9]{6}\b'
@@ -1913,17 +1908,16 @@ class IntelligenceExtractor:
         digits = re.sub(r'\D', '', phone)
         
         if len(digits) == 10 and digits[0] in '6789':
-            return "+91" + digits
+            return "+91-" + digits
         elif len(digits) == 11 and digits[0] == '0':
-            return "+91" + digits[1:]
+            return "+91-" + digits[1:]
         elif len(digits) == 12 and digits[:2] == '91':
             return "+" + digits
         elif len(digits) == 13 and digits[0] == '0':
             return "+91" + digits[3:]
         elif len(digits) >= 10:
             last_10 = digits[-10:]
-            if last_10[0] in '6789':
-                return "+91" + last_10
+            return "+91-" + last_10
         
         return "+" + digits if digits else phone
     
@@ -2439,6 +2433,9 @@ EXTRACTION_STYLE based on personality:
             'user\n',
             'User:',
             'Scammer:',
+            '\nvictim',
+            '\nVictim:',
+            '\nVICTIM:',
         ]
         
         cleaned = raw_reply
@@ -2845,6 +2842,22 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+from pydantic import BaseModel, ValidationError
+
+class PhoneNumber(BaseModel):
+    country_code_with_plus: str|None
+    ten_digit_num: int
+
+class JournalResponse(BaseModel):
+    bank_account_numbers: list[int]|None
+    upi_ids: list[str]|None
+    links: list[str]|None
+    suspicious_keywords: list[str]|None
+    email_ids: list[str]|None
+    monetory_amounts: list[float]|None
+    phone_numbers: list[PhoneNumber]|None
+    conversation_summary: str
+
 async def send_final_callback(session_id: str, history: List[Message], state: ConversationState):
     if state.callback_sent:
         logger.info(f"Callback already sent for {session_id}")
@@ -2855,51 +2868,81 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
         if msg.sender == "scammer":
             prompt += msg.text + "\n" + "-"*5 + "\n"
     
-    if state.detection_confidence >= 0.40:
-        sys_prompt = f"You are a journalist. You are provided a conversation snippet of a SCAMMER trying to scam a user. Your Job is to summarize the SCAMMER's exact intent into 1 to 5 lines. Also list all details the SCAMMER provided (phone, UPI, links, bank accounts). DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}. Scammer details extracted: {str(state.extracted_intel)}"
-    else:
-        sys_prompt = f"You are a journalist. You are provided a conversation snippet of an OFFICIAL BANK COMMUNICATION. Your Job is to summarize the bank's message into 1 to 5 lines. DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}."
-        
+    sys_prompt = f"You are a journalist. You are provided a conversation summary snippet of a Scammer trying to scam a user. Your Job is to summarize the SCAMMER's exact intent into 1 to 5 lines. Also provide all the details the scammer has provided (phone, UPI, links, bank accounts, email addresses, monetory amounts). For summary: DO NOT overflow, STAY WITHIN 5 LINES. Content: \n{prompt}."
+
+    llm_extracted_data: JournalResponse|None = None
+    model_response = ""
     try:
         resp = await asyncio.wait_for(
                         asyncio.to_thread(
                             ollama.generate,
                             model=OLLAMA_MODEL,
                             prompt=sys_prompt,
-                            options={"temperature": 0.8, "num_predict": 128}
+                            options={"temperature": 0.7, "num_predict": 1024},
+                            format=JournalResponse.model_json_schema(),
                         ),
-                        timeout=40.0
+                        timeout=5
                     )
-        agent_notes = resp.response
-    except Exception as e:
-        logger.error(f"Failed to generate agent notes: {e}")
-        agent_notes = f"Scam detected with confidence {state.detection_confidence}. Extracted {len(state.extracted_intel.get('phoneNumbers', []))} phone numbers, {len(state.extracted_intel.get('upiIds', []))} UPI IDs."
+        model_response = resp.response
+        llm_extracted_data = JournalResponse.model_validate_json(model_response)
+    except ValidationError as e:
+        logger.warning(f"FINAL OUTPUT: LLM Model output couldn't be converted to JSON: \n\"\"\"{model_response}\"\"\"\nError: {e}")
+    except TimeoutError as e:
+        logger.warning(f"FINAL OUTPUT: LLM Timed out: {e}")
+
+    agent_notes = f"Scam detected with confidence {state.detection_confidence}. Extracted {len(state.extracted_intel.get('phoneNumbers', []))} phone numbers, {len(state.extracted_intel.get('upiIds', []))} UPI IDs."
+    bank_accs: list = state.extracted_intel.get('bankAccounts', [])
+    phone_numms: list = state.extracted_intel.get('phoneNumbers', [])
+    upi_ids: list = state.extracted_intel.get('upiIds', [])
+    links: list = state.extracted_intel.get('phishingLinks', [])
+    email_adds: list = state.extracted_intel.get('emailAddresses', [])
+
+    if llm_extracted_data is not None:
+        if llm_extracted_data.bank_account_numbers is not None:
+            for i in llm_extracted_data.bank_account_numbers:
+                if i not in bank_accs:
+                    bank_accs.append(i)
+
+        if llm_extracted_data.upi_ids is not None:
+            for i in llm_extracted_data.upi_ids:
+                if i not in upi_ids:
+                    upi_ids.append(i)
+
+        if llm_extracted_data.links is not None:
+            for i in llm_extracted_data.links:
+                if i not in links:
+                    links.append(i)
+
+        if llm_extracted_data.email_ids is not None:
+            for i in llm_extracted_data.email_ids:
+                if i not in email_adds:
+                    email_adds.append(i)
+
+        if llm_extracted_data.phone_numbers is not None:
+            for i in llm_extracted_data.phone_numbers:
+                if i not in phone_numms:
+                    phone_numms.append(f"{i.country_code_with_plus}-{i.ten_digit_num}")
+
+        agent_notes = llm_extracted_data.conversation_summary
 
     engagement_duration = (datetime.now() - state.conversation_start_time).total_seconds()
 
     payload = {
         "sessionId": session_id,
-        "scamDetected": state.detection_confidence >= 0.40,
+        "scamDetected": True,
         "totalMessagesExchanged": state.turn_count,
         "extractedIntelligence": {
-            "phoneNumbers": state.extracted_intel.get('phoneNumbers', []),
-            "bankAccounts": state.extracted_intel.get('bankAccounts', []),
-            "upiIds": state.extracted_intel.get('upiIds', []),
-            "phishingLinks": state.extracted_intel.get('phishingLinks', []),
-            "emailAddresses": state.extracted_intel.get('emailAddresses', [])
+            "phoneNumbers": phone_numms,
+            "bankAccounts": bank_accs,
+            "upiIds": upi_ids,
+            "phishingLinks": links,
+            "emailAddresses": email_adds
         },
         "agentNotes": agent_notes,
         "status": "completed",
         "engagementMetrics": {
             "engagementDurationSeconds": int(engagement_duration),
             "totalMessagesExchanged": state.turn_count
-        },
-        "extractedIntelligence": {
-        "phoneNumbers": list(dict.fromkeys(state.extracted_intel.get('phoneNumbers', []))),
-        "bankAccounts": list(dict.fromkeys(state.extracted_intel.get('bankAccounts', []))),
-        "upiIds": list(dict.fromkeys(state.extracted_intel.get('upiIds', []))),
-        "phishingLinks": list(dict.fromkeys(state.extracted_intel.get('phishingLinks', []))),
-        "emailAddresses": list(dict.fromkeys(state.extracted_intel.get('emailAddresses', [])))
         }
     }
     

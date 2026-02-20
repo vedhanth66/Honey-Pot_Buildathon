@@ -223,8 +223,7 @@ class LanguageHandler:
     @staticmethod
     def _strip_urls(text: str) -> str:
         try:
-            text = re.sub(r'https?://[^\s]+', '', text)
-            text = re.sub(r'www\.[^\s]+', '', text)
+            text = re.sub(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', '', text)
             return text.strip()
         except:
             return text
@@ -232,7 +231,7 @@ class LanguageHandler:
     @staticmethod
     def _extract_urls(text: str) -> List[str]:
         try:
-            return re.findall(r'https?://[^\s]+', text)
+            return re.findall(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', text)
         except:
             return []
     
@@ -602,7 +601,7 @@ class AdvancedDetector:
             indicators.append(f"URGENCY: {urgency_count} markers")
             score += min(urgency_count * 0.15, 0.45)
         
-        urls = re.findall(r'https?://[^\s]+', message)
+        urls = re.findall(r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)', message) #re.findall(r'https?://[^\s]+', message)
         for url in urls:
             try:
                 url_analysis = self.url_analyzer.analyze_url_security(url)
@@ -1020,14 +1019,10 @@ class IntelligenceExtractor:
             r'\b\d{10}@[\w]+\b'
         ],
         'phone_numbers': [
-            r'\+?91[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}',
-            r'\+?91[\s-]?\d{10}',
-            r'\b0?91[\s-]?\d{10}\b',
-            r'\b[6-9]\d[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}\b',
-            r'\b[6-9]\d{9}\b'
+            r'(?:\+?[0-9]{1,3}[-\s\.]?)?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}',
         ],
         'urls': [
-            r'https?://[^\s<>\"{}|\\^`\[\]]+[^\s<>\"{}|\\^`\[\].,]'
+            r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)',
         ],
         'ifsc_codes': [
             r'\b[A-Z]{4}0[A-Z0-9]{6}\b'
@@ -1061,7 +1056,7 @@ class IntelligenceExtractor:
         elif len(digits) >= 10:
             last_10 = digits[-10:]
             if last_10[0] in '6789':
-                return "+91" + last_10
+                return "+91-" + last_10
         
         return "+" + digits if digits else phone
     
@@ -1204,6 +1199,7 @@ class ConversationState:
                 'phishingLinks': [],
                 'phoneNumbers': [],
                 'suspiciousKeywords': [],
+                'emailAddresses': [],
                 'ifscCodes': [],
                 'amounts': [],
                 'urlRiskAnalysis': [],
@@ -1780,6 +1776,16 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+from pydantic import BaseModel, ValidationError
+class JournalResponse(BaseModel):
+    bank_accounts: list[str]
+    upi_ids: list[str]
+    links: list[str]
+    suspicious_keywords: list[str]
+    email_ids: list[str]
+    conversation_summary: str
+
+
 async def send_final_callback(session_id: str, history: List[Message], state: ConversationState):
     if state.callback_sent:
         logger.info(f"Callback already sent for {session_id}")
@@ -1790,21 +1796,29 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
         if msg.sender == "scammer":
             prompt += msg.text + "\n" + "-"*5 + "\n"
     
-    if state.detection_confidence >= 0.6:
-        sys_prompt = f"You are a journalist. You are provided a conversation snippet of a Scammer trying to scam a user. Your Job is to summarize the exact intent of the scammer into 1 to 5 lines. DO NOT decorate words with symbols like *, \". Also provide all the details the scammer has provided. DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}. Scammer details extracted: {str(state.extracted_intel)}"
-    else:
-        sys_prompt = f"You are a journalist. You are provided a conversation snippet of an Official account trying to converse with a customer. Your Job is to summarize the exact intent of the user into 1 to 5 lines. DO NOT decorate words with symbols like *, \". Also provide all the details the scammer has provided. DO NOT overflow. STAY WITHIN 5 LINES. Content: \n{prompt}. Details extracted: {str(state.extracted_intel)}"
+    sys_prompt = f"You are a journalist. You are provided a conversation summary snippet of a Scammer trying to scam a user. Your Job is to summarize the exact intent of the scammer into 1 to 5 lines. DO NOT decorate words with symbols like *, \". Also provide all the details the scammer has provided. For summary: DO NOT overflow, STAY WITHIN 5 LINES. Content: \n{prompt}."
 
     resp = await asyncio.wait_for(
                     asyncio.to_thread(
                         ollama.generate,
                         model=OLLAMA_MODEL,
                         prompt=sys_prompt,
-                        options={"temperature": 0.5, "num_predict": 128}
+                        options={"temperature": 0.5, "num_predict": 256},
+                        format=JournalResponse.model_json_schema(),
                     ),
                     timeout=40.0
                 )
     
+    llm_extracted_data: JournalResponse|None = None
+    try:
+        llm_extracted_data = JournalResponse.model_validate_json(resp.response)
+    except ValidationError as e:
+        logger.warning(f"FINAL OUTPUT: LLM Model output couldn't be converted to JSON: \n{resp.response}\nError: {e}")
+
+
+    if llm_extracted_data is not None:
+
+
     payload = {
         "sessionId": session_id,
         "scamDetected": state.detection_confidence >= 0.6,
@@ -1816,7 +1830,7 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
             "phoneNumbers": state.extracted_intel.get('phoneNumbers', []),
             "suspiciousKeywords": state.extracted_intel.get('suspiciousKeywords', []),
         },
-        "agentNotes": resp.response
+        "agentNotes": 
     }
     
     logger.info(f"CALLBACK for {session_id}: {json.dumps(payload, indent=2)}")
