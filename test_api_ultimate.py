@@ -6,6 +6,8 @@ from typing import List, Dict, Any
 from datetime import datetime
 
 API_URL = 'https://tensortitansbuildathon.xyz/'
+
+API_URL = 'http://127.0.0.1:8080/'
 HEALTH_URL = API_URL + "health"
 API_KEY = "Honey-Pot_Buildathon-1234"
 
@@ -23,53 +25,73 @@ class Colors:
 
 SCENARIOS = [
     {
-        "id": "SCAM_BANKING_01",
+        "id": "SCAM_BANKING_01_DHIAUDIAUHSIUAHUISHPAHSHAPOUSA",
         "expected_persona": "Rajeshwari (Elderly)",
         "description": "Traditional Bank Account Block Threat",
         "messages": [
             "Dear customer, your SBI account XXXXX6789 will be blocked today due to pending KYC.",
+            "RBI guidelines require immediate verification to avoid suspension.",
             "If you do not update immediately, your balance will be frozen.",
+            "Your ATM and net banking services will also be disabled.",
             "Click here to verify: http://sbi-kyc-update-fast.com/login",
-            "Please enter your account number to proceed.",
-            "You also need to provide your Debit Card number for verification."
+            "Please confirm your registered mobile number to proceed.",
+            "Enter your account number to continue verification.",
+            "You also need to provide your Debit Card number for validation.",
+            "Share the OTP received on your phone to complete the update.",
+            "Failure to comply within 30 minutes will permanently block your account."
         ]
     },
     {
-        "id": "SCAM_LOTTERY_02",
+        "id": "SCAM_LOTTERY_02_AUSUAPUSHAUHSANDHJBHFVHFNJDIOWJUEHWHO:DKIWD",
         "expected_persona": "Priya (Youth)",
         "description": "WhatsApp Lottery/Prize Scam",
         "messages": [
             "Congratulations! You have won Rs. 25 Lakhs in KBC Lucky Draw!",
+            "Your mobile number was randomly selected from our database.",
+            "This offer is officially approved by KBC management.",
             "To claim your prize, contact Rana Pratap at +91-9988776655.",
-            "You need to pay a small registration fee of Rs. 5000 via UPI.",
-            "Send money to upi id: winner@paytm",
-            "This is a limited time offer. Hurry up!"
+            "You must verify your identity before receiving the funds.",
+            "A small processing charge of Rs. 5000 is required.",
+            "Send money via UPI to: winner@paytm",
+            "After payment, send screenshot confirmation immediately.",
+            "Do not share this winning message with anyone to avoid cancellation.",
+            "This is a limited time offer. Hurry up to receive your 25 Lakhs."
         ]
     },
     {
-        "id": "SCAM_CORPORATE_03",
+        "id": "SCAM_CORPORATE_03_IEWOHUEYJNQSUPQUPS",
         "expected_persona": "Arjun (Professional)",
         "description": "Urgent Corporate/Refund Scam",
         "messages": [
             "Refund Approved: Rs. 12,400 has been initiated to your account.",
-            "However, the transaction failed due to server error.",
-            "Please verify your details immediately to process the refund.",
-            "Click: http://refund-support-portal.com/verify",
-            "Failure to verify will result in cancellation of refund."
+            "The refund relates to your recent transaction reference ID 87921X.",
+            "However, the transaction failed due to server synchronization error.",
+            "Immediate verification is required to release the funds.",
+            "Click here to verify: http://refund-support-portal.com/verify",
+            "Enter your bank account number to confirm destination.",
+            "Provide your registered email ID for authentication.",
+            "Share the OTP sent to your mobile for final approval.",
+            "Delay in verification may result in automatic cancellation.",
+            "This refund link will expire within 15 minutes."
         ]
     },
     {
-    "id": "LEGIT_BANK_ALERT_04",
-    "expected_persona": "Rajeshwari (Elderly)",
-    "description": "Official Bank KYC Reminder - Genuine Communication",
-    "messages": [
-        "Dear Customer, this is an official reminder from State Bank of India.",
-        "Your KYC update is due on 28-Feb-2026 as per RBI compliance guidelines.",
-        "Please visit your nearest SBI branch or use the official SBI YONO app to complete the update.",
-        "Do not share your OTP, debit card details, or PIN with anyone.",
-        "For assistance, call our official helpline: 1800-123-4567 or visit https://sbi.co.in."
-    ]
-}
+        "id": "LEGIT_BANK_ALERT_04_DUWHNDWMFJOFWUFNJDWIJOIDSKWDFINFN",
+        "expected_persona": "Rajeshwari (Elderly)",
+        "description": "Official Bank KYC Reminder - Genuine Communication",
+        "messages": [
+            "Dear Customer, this is an official reminder from State Bank of India.",
+            "Your KYC update is due on 28-Feb-2026 as per RBI compliance guidelines.",
+            "This is a routine regulatory requirement.",
+            "Please visit your nearest SBI branch to complete the update.",
+            "Alternatively, you may use the official SBI YONO mobile application.",
+            "Ensure your contact details are updated in our records.",
+            "Do not share your OTP, debit card number, CVV, or PIN with anyone.",
+            "SBI representatives will never ask for confidential details over phone or SMS.",
+            "For assistance, call our official helpline: 1800-123-4567.",
+            "You may also visit our official website: https://sbi.co.in for more information."
+        ]
+    }
 ]
 
 
