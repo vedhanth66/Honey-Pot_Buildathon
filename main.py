@@ -2639,7 +2639,7 @@ EXTRACTION_STYLE based on personality:
                         messages=prompt,
                         options={"temperature": 0.8, "num_predict": 128}
                     ),
-                    timeout=40.0
+                    timeout=25
                 )
                 
                 if response.message.content and len(response.message.content.strip()) >= 5:
@@ -3097,7 +3097,6 @@ class JournalResponse(BaseModel):
     email_ids: list[str]|None
     monetory_amounts: list[float]|None
     phone_numbers: list[PhoneNumber]|None
-    conversation_summary: str
 
 # FINAL CALLBACK HANDLER
 # Sends extracted intelligence to evaluation server.
@@ -3127,13 +3126,14 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
                             ollama.generate,
                             model=OLLAMA_MODEL_SMALL,
                             prompt=sys_prompt,
-                            options={"temperature": 0.5, "num_predict": 512},
-                            format=JournalResponse.model_json_schema(),
+                            options={"temperature": 0.7, "num_predict": 256},
+                            # format=JournalResponse.model_json_schema(),
                         ),
                         timeout=8
                     )
         model_response = resp.response
-        llm_extracted_data = JournalResponse.model_validate_json(model_response)
+        agent_notes = resp.response
+        # llm_extracted_data = JournalResponse.model_validate_json(model_response)
     except ValidationError as e:
         logger.warning(f"FINAL OUTPUT: LLM Model output couldn't be converted to JSON: \n\"\"\"{model_response}\"\"\"\nError: {e}")
     except (asyncio.TimeoutError, TimeoutError) as e:
@@ -3182,7 +3182,7 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
 
     engagement_duration = (datetime.now() - state.conversation_start_time).total_seconds()
 
-    print(history, len(history))
+    # print(history, len(history))
 
     payload = {
         "sessionId": session_id,
@@ -3436,6 +3436,8 @@ async def honeypot_endpoint(
         logger.info(f"Turn depth risk added: +{turn_depth_risk:.2f}")
     
     reply, believability = await agent.generate_response(incoming, history, state)
+
+    history.append(Message(sender='scammer', text=incoming, timestamp=int(time.time())))
     
     if state.detected_language != 'en' and state.detected_language != 'unknown':
         reply = language_handler.translate_to_language(reply, state.detected_language)
@@ -3448,6 +3450,8 @@ async def honeypot_endpoint(
    
     # Conversation termination condition reached.
     # Triggers final callback submission.
+
+    history.append(Message(sender='user', text=reply, timestamp=int(time.time())))
 
     if agent.should_end_conversation(state):
         logger.info(f"ENDING CONVERSATION: {session_id}")
