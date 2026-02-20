@@ -5,6 +5,14 @@ from datetime import timedelta
 import logging
 logger = logging.getLogger()
 
+# SECURITY CONTROL:
+# Prevents:
+# - Spam attacks
+# - Resource exhaustion
+# - LLM abuse
+#
+# Also ensures fair usage across sessions
+
 class RateLimiter:
     def __init__(self, max_requests: int = 50, window_seconds: int = 60):
         self.max_requests = max_requests
