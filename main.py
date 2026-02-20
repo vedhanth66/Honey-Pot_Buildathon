@@ -2020,9 +2020,6 @@ class IntelligenceExtractor:
         'urls': [
             r'(?:http[s]?:\/\/.)?(?:www\.)?[-a-zA-Z0-9@%._\+~#=]{2,256}\.[a-z]{2,6}\b(?:[-a-zA-Z0-9@:%_\+.~#?&\/\/=]*)',
         ],
-        'ifsc_codes': [
-            r'\b[A-Z]{4}0[A-Z0-9]{6}\b'
-        ],
         'amounts': [
             r'(?:Rs\.?|INR|₹)\s*[\d,]+(?:\.\d{2})?',
             r'\b\d{1,8}(?:\.\d{2})?\s*(?:rupees?|Rs\.?|lakhs?|crores?)\b'
@@ -2065,7 +2062,6 @@ class IntelligenceExtractor:
             'phoneNumbers': [],
             'emailAddresses': [],
             'suspiciousKeywords': [],
-            'ifscCodes': [],
             'amounts': [],
             'domainRiskScore': 0,
             'urlRiskAnalysis': []
@@ -2143,13 +2139,6 @@ class IntelligenceExtractor:
             except Exception as e:
                 logger.error(f"Risk score calculation failed: {e}")
                 intel['domainRiskScore'] = 0
-            
-            for ifsc_pattern in self.EXTRACTION_PATTERNS['ifsc_codes']:
-                try:
-                    matches = re.findall(ifsc_pattern, text)
-                    intel['ifscCodes'].extend(matches)
-                except Exception as e:
-                    logger.debug(f"IFSC extraction error: {e}")
             
             for amount_pattern in self.EXTRACTION_PATTERNS['amounts']:
                 try:
@@ -2383,7 +2372,6 @@ class ConversationState:
                 'phoneNumbers': [],
                 'emailAddresses': [],
                 'suspiciousKeywords': [],
-                'ifscCodes': [],
                 'amounts': [],
                 'urlRiskAnalysis': [],
                 'domainRiskScore': 0
@@ -2533,7 +2521,7 @@ You must naturally extract the scammer's operational details without revealing y
 TARGET DETAILS:
 - Phone number or WhatsApp number
 - Email address
-- Bank account details (account number, IFSC, branch name)
+- Bank account details (account number, branch name)
 - UPI ID
 - Website or payment link
 
