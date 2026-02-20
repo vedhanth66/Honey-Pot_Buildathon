@@ -120,7 +120,7 @@ async def send_final_callback(session_id: str, history: list[Message], state: Co
                         ),
                         timeout=8
                     )
-        agent_notes = resp.response
+        agent_notes = resp.response.replace('\u2019', "'")
     except (asyncio.TimeoutError, TimeoutError) as e:
         logger.warning(f"FINAL OUTPUT: LLM Timed out: {e}")
 

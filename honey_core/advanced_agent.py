@@ -251,7 +251,7 @@ EXTRACTION_STYLE based on personality:
                     ollama.chat,
                     model=self.model,
                     messages=prompt,
-                    options={"temperature": 0.8, "num_predict": 128}
+                    options={"temperature": 0.8, "num_predict": 1024}
                 ),
                 timeout=25
             )

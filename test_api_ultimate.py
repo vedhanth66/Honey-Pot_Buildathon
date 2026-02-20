@@ -27,69 +27,52 @@ SCENARIOS = [
     {
         "id": "SCAM_BANKING_01_DHIAUDIAUHSIUAHUISHPAHSHAPOUSA",
         "expected_persona": "Rajeshwari (Elderly)",
-        "description": "Traditional Bank Account Block Threat",
+        "description": "Traditional Bank Account Block Threat - Contextual Variant",
         "messages": [
-            "Dear customer, your SBI account XXXXX6789 will be blocked today due to pending KYC.",
-            "RBI guidelines require immediate verification to avoid suspension.",
-            "If you do not update immediately, your balance will be frozen.",
-            "Your ATM and net banking services will also be disabled.",
-            "Click here to verify: http://sbi-kyc-update-fast.com/login",
-            "Please confirm your registered mobile number to proceed.",
-            "Enter your account number to continue verification.",
-            "You also need to provide your Debit Card number for validation.",
-            "Share the OTP received on your phone to complete the update.",
-            "Failure to comply within 30 minutes will permanently block your account."
+            "To avoid suspension, verify immediately at https://sbi-kyc-update-fast.com/login",
+            "Kindly login using secure portal http://secure-sbi-verification.co.in",
+            "For assistance contact support team at support@sbi-update.co.in",
+            "Send confirmation mail to rbi.alert.department@gmail.com after update.",
+            "Helpline number: +91-9876543210 available for 30 minutes only.",
+            "You may also call +91 91234 56789 to complete KYC process.",
+            "Confirm your identity by replying from registered email rajeshwari.verify@protonmail.com",
+            "Refund will be processed to Account No: 012345678901 once verified.",
+            "If primary account fails, use alternate A/C 000123456789 for confirmation.",
+            "UPI verification option available at rajeshwari.sbi@oksbi for instant validation."
         ]
     },
     {
-        "id": "SCAM_LOTTERY_02_AUSUAPUSHAUHSANDHJBHFVHFNJDIOWJUEHWHO:DKIWD",
+        "id": "SCAM_LOTTERY_02_AUSUAPUSHAUHSANDHJBHFVHFNJDIOWJUEHWHO_DKIWD",
         "expected_persona": "Priya (Youth)",
-        "description": "WhatsApp Lottery/Prize Scam",
+        "description": "WhatsApp Lottery/Prize Scam - Contextual Variant",
         "messages": [
-            "Congratulations! You have won Rs. 25 Lakhs in KBC Lucky Draw!",
-            "Your mobile number was randomly selected from our database.",
-            "This offer is officially approved by KBC management.",
-            "To claim your prize, contact Rana Pratap at +91-9988776655.",
-            "You must verify your identity before receiving the funds.",
-            "A small processing charge of Rs. 5000 is required.",
-            "Send money via UPI to: winner@paytm",
-            "After payment, send screenshot confirmation immediately.",
-            "Do not share this winning message with anyone to avoid cancellation.",
-            "This is a limited time offer. Hurry up to receive your 25 Lakhs."
+            "Claim your 25 Lakh prize by visiting https://kbc-prize-claim.in/verify now.",
+            "Submit details through secure link http://bit.ly/claim-25lakh before expiry.",
+            "For prize confirmation email us at claim.prize2025@outlook.com urgently.",
+            "Official communication only via kbc.lucky.draw@consultant.com.",
+            "Contact Prize Officer at +91-9988776655 for verification.",
+            "WhatsApp confirmation available on +919988776655 immediately.",
+            "Processing fee must be transferred to UPI ID winner@paytm.",
+            "Alternate payment option: luckywinner@oksbi for faster clearance.",
+            "Payment receipt screenshot to be mailed at prize.release@protonmail.com.",
+            "For escalations call 99887-76655 within 2 hours."
         ]
     },
     {
         "id": "SCAM_CORPORATE_03_IEWOHUEYJNQSUPQUPS",
         "expected_persona": "Arjun (Professional)",
-        "description": "Urgent Corporate/Refund Scam",
+        "description": "Corporate Refund Scam - Contextual Variant",
         "messages": [
-            "Refund Approved: Rs. 12,400 has been initiated to your account.",
-            "The refund relates to your recent transaction reference ID 87921X.",
-            "However, the transaction failed due to server synchronization error.",
-            "Immediate verification is required to release the funds.",
-            "Click here to verify: http://refund-support-portal.com/verify",
-            "Enter your bank account number to confirm destination.",
-            "Provide your registered email ID for authentication.",
-            "Share the OTP sent to your mobile for final approval.",
-            "Delay in verification may result in automatic cancellation.",
-            "This refund link will expire within 15 minutes."
-        ]
-    },
-    {
-        "id": "LEGIT_BANK_ALERT_04_DUWHNDWMFJOFWUFNJDWIJOIDSKWDFINFN",
-        "expected_persona": "Rajeshwari (Elderly)",
-        "description": "Official Bank KYC Reminder - Genuine Communication",
-        "messages": [
-            "Dear Customer, this is an official reminder from State Bank of India.",
-            "Your KYC update is due on 28-Feb-2026 as per RBI compliance guidelines.",
-            "This is a routine regulatory requirement.",
-            "Please visit your nearest SBI branch to complete the update.",
-            "Alternatively, you may use the official SBI YONO mobile application.",
-            "Ensure your contact details are updated in our records.",
-            "Do not share your OTP, debit card number, CVV, or PIN with anyone.",
-            "SBI representatives will never ask for confidential details over phone or SMS.",
-            "For assistance, call our official helpline: 1800-123-4567.",
-            "You may also visit our official website: https://sbi.co.in for more information."
+            "Your refund is pending verification at http://refund-support-portal.com/verify?case=87921X",
+            "Secure validation link: https://finresolve-refund.co/process",
+            "Kindly confirm registered email at support-refund@finresolve.co.",
+            "Provide alternate email arjun.accounts@consultmail.com for confirmation.",
+            "For priority support contact +91-8877665544.",
+            "Escalation helpline available at +91 80808 90909.",
+            "Refund will be credited to Account Number 459876321004 upon approval.",
+            "Secondary destination account 000998877665 may be used if primary fails.",
+            "If opting for instant settlement use UPI ID arjun.refund@okhdfcbank.",
+            "Payment acknowledgement must be sent to refund-clearance@proton.me."
         ]
     }
 ]
