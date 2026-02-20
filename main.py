@@ -139,6 +139,7 @@ async def send_final_callback(session_id: str, history: list[Message], state: Co
         "sessionId": session_id,
         "scamDetected": True,
         "totalMessagesExchanged": len(history),
+        "engagementDurationSeconds": int(engagement_duration),
         "extractedIntelligence": {
             "phoneNumbers": phone_numms,
             "bankAccounts": bank_accs,
