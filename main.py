@@ -3085,6 +3085,7 @@ class JournalResponse(BaseModel):
     email_ids: list[str]|None
     monetory_amounts: list[float]|None
     phone_numbers: list[PhoneNumber]|None
+    conversation_summary: str
 
 # FINAL CALLBACK HANDLER
 # Sends extracted intelligence to evaluation server.
@@ -3115,14 +3116,14 @@ async def send_final_callback(session_id: str, history: List[Message], state: Co
                             ollama.generate,
                             model=OLLAMA_MODEL_SMALL,
                             prompt=sys_prompt,
-                            options={"temperature": 0.7, "num_predict": 256},
-                            # format=JournalResponse.model_json_schema(),
+                            options={"temperature": 0.7, "num_predict": 1024},
+                            format=JournalResponse.model_json_schema(),
                         ),
                         timeout=8
                     )
         model_response = resp.response
         agent_notes = resp.response
-        # llm_extracted_data = JournalResponse.model_validate_json(model_response)
+        llm_extracted_data = JournalResponse.model_validate_json(model_response)
     except ValidationError as e:
         logger.warning(f"FINAL OUTPUT: LLM Model output couldn't be converted to JSON: \n\"\"\"{model_response}\"\"\"\nError: {e}")
     except (asyncio.TimeoutError, TimeoutError) as e:
@@ -3352,6 +3353,7 @@ async def honeypot_endpoint(
     new_intel = extractor.extract(incoming_for_detection)
     if any(new_intel.values()):
         logger.info(f"Intel extracted: {sum(len(v) if isinstance(v, list) else 0 for v in new_intel.values())} items")
+        logger.info(new_intel)
     
     # Merge newly extracted intelligence into session state.
     # Handles:
