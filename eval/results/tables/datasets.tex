@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Evaluation data accounting. Generator families of the training and test splits are disjoint.}
+\label{tab:datasets}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Set & N & Scam & Legit & Source \\
+\midrule
+Synthetic fit (train) & 1080 & 512 & 568 & kr/claude-sonnet-4.5, kr/minimax-m2.5 \\
+Synthetic validation & 270 & 128 & 142 & kr/minimax-m2.5, kr/claude-sonnet-4.5 \\
+Synthetic test (held out) & 1320 & 690 & 630 & kr/glm-5, kr/deepseek-3.2 \\
+External: smishing vs ham & 5490 & 527 & 4963 & Mishra & Soni 2022; UCI 2011 \\
+External: commercial spam & 486 & 486 & 0 & Mishra & Soni 2022; UCI 2011 \\
+Obfuscation suite & 2099 & 1037 & 1062 & derived from test split \\
+Dampening attack & 2950 & 2950 & 0 & derived from test split \\
+\bottomrule
+\end{tabular}
+\end{table}

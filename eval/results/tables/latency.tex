@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Measured latency (persona model served remotely; detection on a local CPU).}
+\label{tab:latency}
+\small
+\begin{tabular}{lcc}
+\toprule
+Measurement & Value & Notes \\
+\midrule
+Detection only (AHS, per message) & 1.18 ms & local CPU \\
+Detection only (submitted v1) & 0.69 ms & local CPU \\
+Persona LLM generation & P50 4361 ms, P95 23617 ms & kr/qwen3-coder-next via OpenAI-compatible API \\
+End-to-end honeypot turn & P50 4369 ms, P95 23621 ms & n=232 turns \\
+Tokens per persona turn & prompt 4129, completion 56 (median) &  \\
+\bottomrule
+\end{tabular}
+\end{table}

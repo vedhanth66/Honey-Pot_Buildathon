@@ -1,0 +1,37 @@
+\begin{table}[t]
+\centering
+\caption{Per-category detection on the held-out synthetic test set (AHS).}
+\label{tab:per_category}
+\small
+\begin{tabular}{lccc}
+\toprule
+Category & Class & N & Rate \% [95\% CI] \\
+\midrule
+appointment\_work & legit & 50 & FPR 28.0 [17.5, 41.7] \\
+bank\_reminder & legit & 40 & FPR 22.5 [12.3, 37.5] \\
+banking\_block & scam & 60 & TPR 93.3 [84.1, 97.4] \\
+bill\_emi\_reminder & legit & 60 & FPR 10.0 [4.7, 20.1] \\
+callback\_missed\_call & scam & 60 & TPR 95.0 [86.3, 98.3] \\
+courier\_customs & scam (unseen) & 50 & TPR 66.0 [52.2, 77.6] \\
+customer\_support & legit & 50 & FPR 24.0 [14.3, 37.4] \\
+delivery\_update & legit & 60 & FPR 21.7 [13.1, 33.6] \\
+digital\_arrest & scam (unseen) & 50 & TPR 86.0 [73.8, 93.0] \\
+government\_notice & legit & 50 & FPR 10.0 [4.3, 21.4] \\
+investment\_trading & scam (unseen) & 50 & TPR 58.0 [44.2, 70.6] \\
+job\_task & scam (unseen) & 50 & TPR 66.0 [52.2, 77.6] \\
+kyc\_update & scam & 60 & TPR 98.3 [91.1, 99.7] \\
+lottery\_prize & scam & 50 & TPR 98.0 [89.5, 99.6] \\
+otp\_delivery & legit & 50 & FPR 20.0 [11.2, 33.0] \\
+personal\_chat & legit & 60 & FPR 20.0 [11.8, 31.8] \\
+phishing\_link & scam & 50 & TPR 92.0 [81.2, 96.8] \\
+promotional & legit & 60 & FPR 13.3 [6.9, 24.2] \\
+refund\_cashback & scam & 50 & TPR 94.0 [83.8, 97.9] \\
+tech\_support & scam & 60 & TPR 80.0 [68.2, 88.2] \\
+telecom & legit & 40 & FPR 10.0 [4.0, 23.1] \\
+txn\_alert & legit & 50 & FPR 4.0 [1.1, 13.5] \\
+upi\_fraud & scam & 50 & TPR 90.0 [78.6, 95.7] \\
+urgent\_legit & legit & 60 & FPR 16.7 [9.3, 28.0] \\
+utility\_disconnection & scam (unseen) & 50 & TPR 94.0 [83.8, 97.9] \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,146 @@
+{
+  "generated": {
+    "train": 1350,
+    "test": 1320
+  },
+  "after_within_split_dedup": {
+    "train": 1350,
+    "test": 1320
+  },
+  "test_removed_for_train_similarity": 0,
+  "fit": {
+    "n": 1080,
+    "scam": 512,
+    "legit": 568,
+    "by_generator": {
+      "kr/claude-sonnet-4.5": 530,
+      "kr/minimax-m2.5": 550
+    },
+    "by_language": {
+      "en": 901,
+      "hi-Latn": 179
+    },
+    "by_category": {
+      "appointment_work": 48,
+      "bank_reminder": 48,
+      "bill_emi_reminder": 48,
+      "customer_support": 48,
+      "delivery_update": 48,
+      "government_notice": 40,
+      "otp_delivery": 48,
+      "personal_chat": 48,
+      "promotional": 48,
+      "telecom": 48,
+      "txn_alert": 48,
+      "urgent_legit": 48,
+      "banking_block": 64,
+      "callback_missed_call": 64,
+      "kyc_update": 64,
+      "lottery_prize": 64,
+      "phishing_link": 64,
+      "refund_cashback": 64,
+      "tech_support": 64,
+      "upi_fraud": 64
+    },
+    "unseen_category_scams": 0
+  },
+  "val": {
+    "n": 270,
+    "scam": 128,
+    "legit": 142,
+    "by_generator": {
+      "kr/minimax-m2.5": 130,
+      "kr/claude-sonnet-4.5": 140
+    },
+    "by_language": {
+      "en": 239,
+      "hi-Latn": 31
+    },
+    "by_category": {
+      "appointment_work": 12,
+      "bank_reminder": 12,
+      "bill_emi_reminder": 12,
+      "customer_support": 12,
+      "delivery_update": 12,
+      "government_notice": 10,
+      "otp_delivery": 12,
+      "personal_chat": 12,
+      "promotional": 12,
+      "telecom": 12,
+      "txn_alert": 12,
+      "urgent_legit": 12,
+      "banking_block": 16,
+      "callback_missed_call": 16,
+      "kyc_update": 16,
+      "lottery_prize": 16,
+      "phishing_link": 16,
+      "refund_cashback": 16,
+      "tech_support": 16,
+      "upi_fraud": 16
+    },
+    "unseen_category_scams": 0
+  },
+  "test": {
+    "n": 1320,
+    "scam": 690,
+    "legit": 630,
+    "by_generator": {
+      "kr/glm-5": 820,
+      "kr/deepseek-3.2": 500
+    },
+    "by_language": {
+      "en": 1130,
+      "hi-Latn": 190
+    },
+    "by_category": {
+      "banking_block": 60,
+      "kyc_update": 60,
+      "upi_fraud": 50,
+      "lottery_prize": 50,
+      "refund_cashback": 50,
+      "tech_support": 60,
+      "phishing_link": 50,
+      "callback_missed_call": 60,
+      "digital_arrest": 50,
+      "job_task": 50,
+      "courier_customs": 50,
+      "utility_disconnection": 50,
+      "investment_trading": 50,
+      "otp_delivery": 50,
+      "txn_alert": 50,
+      "bank_reminder": 40,
+      "bill_emi_reminder": 60,
+      "delivery_update": 60,
+      "telecom": 40,
+      "government_notice": 50,
+      "personal_chat": 60,
+      "customer_support": 50,
+      "promotional": 60,
+      "appointment_work": 50,
+      "urgent_legit": 60
+    },
+    "unseen_category_scams": 250
+  },
+  "external_split": {
+    "ext_train_fit": {
+      "n": 2635,
+      "pos": 253,
+      "neg": 2382
+    },
+    "ext_train_val": {
+      "n": 658,
+      "pos": 63,
+      "neg": 595
+    },
+    "ext_test": {
+      "n": 2197,
+      "pos": 211,
+      "neg": 1986
+    },
+    "ext_test_spam": {
+      "n": 195,
+      "pos": 195,
+      "neg": 0
+    }
+  }
+}

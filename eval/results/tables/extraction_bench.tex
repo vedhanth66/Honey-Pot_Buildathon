@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Entity extraction on the distractor benchmark: submitted (v1) vs revised (v2) extractor.}
+\label{tab:extraction_bench}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Entity & v1 P % & v1 R % & v2 P % & v2 R % & v2 F1 \\
+\midrule
+phoneNumbers & 24.5 & 72.0 & 97.2 & 100.0 & 0.986 \\
+upiIds & 56.4 & 100.0 & 100.0 & 100.0 & 1.000 \\
+bankAccounts & 27.3 & 100.0 & 100.0 & 100.0 & 1.000 \\
+ifscCodes & - & 0.0 & 100.0 & 100.0 & 1.000 \\
+emailAddresses & 100.0 & 100.0 & 100.0 & 100.0 & 1.000 \\
+phishingLinks & 55.9 & 100.0 & 100.0 & 100.0 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

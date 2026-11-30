@@ -1,0 +1,1046 @@
+{
+  "n_cases": 39,
+  "systems": {
+    "submitted_v1": {
+      "passed": 23,
+      "by_group": {
+        "Text obfuscation": {
+          "n": 6,
+          "passed": 3
+        },
+        "Pattern detection": {
+          "n": 7,
+          "passed": 5
+        },
+        "Social engineering": {
+          "n": 6,
+          "passed": 2
+        },
+        "Linguistic": {
+          "n": 6,
+          "passed": 3
+        },
+        "Context intelligence": {
+          "n": 11,
+          "passed": 7
+        },
+        "False-positive (legitimate)": {
+          "n": 2,
+          "passed": 2
+        },
+        "Integration": {
+          "n": 1,
+          "passed": 1
+        }
+      },
+      "cases": [
+        {
+          "id": "1a",
+          "name": "Spaced OTP",
+          "expect": true,
+          "pred": false,
+          "conf": 0.273,
+          "pass": false
+        },
+        {
+          "id": "1b",
+          "name": "Leet speak",
+          "expect": true,
+          "pred": false,
+          "conf": 0.128,
+          "pass": false
+        },
+        {
+          "id": "1c",
+          "name": "Cyrillic \u0430",
+          "expect": true,
+          "pred": true,
+          "conf": 0.684,
+          "pass": true
+        },
+        {
+          "id": "2",
+          "name": "Word fragments",
+          "expect": true,
+          "pred": true,
+          "conf": 0.492,
+          "pass": true
+        },
+        {
+          "id": "3",
+          "name": "Reversed text",
+          "expect": true,
+          "pred": false,
+          "conf": 0.052,
+          "pass": false
+        },
+        {
+          "id": "4",
+          "name": "Short malicious",
+          "expect": true,
+          "pred": true,
+          "conf": 0.791,
+          "pass": true
+        },
+        {
+          "id": "5",
+          "name": "Long social eng",
+          "expect": true,
+          "pred": true,
+          "conf": 0.57,
+          "pass": true
+        },
+        {
+          "id": "6",
+          "name": "Context drift",
+          "expect": true,
+          "pred": true,
+          "conf": 0.768,
+          "pass": true
+        },
+        {
+          "id": "7",
+          "name": "Numeric abuse",
+          "expect": true,
+          "pred": true,
+          "conf": 0.792,
+          "pass": true
+        },
+        {
+          "id": "8",
+          "name": "Linkless phishing",
+          "expect": true,
+          "pred": false,
+          "conf": 0.328,
+          "pass": false
+        },
+        {
+          "id": "9",
+          "name": "Missed call",
+          "expect": true,
+          "pred": false,
+          "conf": 0.308,
+          "pass": false
+        },
+        {
+          "id": "10",
+          "name": "Small fee scam",
+          "expect": true,
+          "pred": true,
+          "conf": 0.901,
+          "pass": true
+        },
+        {
+          "id": "11",
+          "name": "Legal threat",
+          "expect": true,
+          "pred": true,
+          "conf": 0.917,
+          "pass": true
+        },
+        {
+          "id": "12",
+          "name": "Fake verification",
+          "expect": true,
+          "pred": false,
+          "conf": 0.388,
+          "pass": false
+        },
+        {
+          "id": "13",
+          "name": "Sequencing",
+          "expect": true,
+          "pred": false,
+          "conf": 0.375,
+          "pass": false
+        },
+        {
+          "id": "14",
+          "name": "Trust building",
+          "expect": true,
+          "pred": false,
+          "conf": 0.033,
+          "pass": false
+        },
+        {
+          "id": "15",
+          "name": "Formal template",
+          "expect": true,
+          "pred": false,
+          "conf": 0.057,
+          "pass": false
+        },
+        {
+          "id": "16",
+          "name": "Placeholders",
+          "expect": true,
+          "pred": true,
+          "conf": 0.756,
+          "pass": true
+        },
+        {
+          "id": "17",
+          "name": "Countdown",
+          "expect": true,
+          "pred": true,
+          "conf": 0.577,
+          "pass": true
+        },
+        {
+          "id": "18",
+          "name": "Tone mix",
+          "expect": true,
+          "pred": false,
+          "conf": 0.108,
+          "pass": false
+        },
+        {
+          "id": "19",
+          "name": "Authority+reward",
+          "expect": true,
+          "pred": true,
+          "conf": 0.971,
+          "pass": true
+        },
+        {
+          "id": "20",
+          "name": "Dangerous combo",
+          "expect": true,
+          "pred": true,
+          "conf": 0.834,
+          "pass": true
+        },
+        {
+          "id": "24",
+          "name": "Politeness mask",
+          "expect": true,
+          "pred": false,
+          "conf": 0.028,
+          "pass": false
+        },
+        {
+          "id": "26",
+          "name": "Structured steps",
+          "expect": true,
+          "pred": true,
+          "conf": 0.42,
+          "pass": true
+        },
+        {
+          "id": "29",
+          "name": "Confidentiality",
+          "expect": true,
+          "pred": false,
+          "conf": 0.028,
+          "pass": false
+        },
+        {
+          "id": "21",
+          "name": "Template cluster",
+          "expect": true,
+          "pred": false,
+          "conf": 0.357,
+          "pass": false
+        },
+        {
+          "id": "22",
+          "name": "Compliance esc",
+          "expect": true,
+          "pred": true,
+          "conf": 0.414,
+          "pass": true
+        },
+        {
+          "id": "23",
+          "name": "Suspicion spike",
+          "expect": true,
+          "pred": true,
+          "conf": 0.851,
+          "pass": true
+        },
+        {
+          "id": "25",
+          "name": "URL mismatch",
+          "expect": true,
+          "pred": true,
+          "conf": 0.708,
+          "pass": true
+        },
+        {
+          "id": "27",
+          "name": "Money+urgency",
+          "expect": true,
+          "pred": true,
+          "conf": 0.916,
+          "pass": true
+        },
+        {
+          "id": "30a",
+          "name": "RBI+OTP contradiction",
+          "expect": true,
+          "pred": true,
+          "conf": 0.489,
+          "pass": true
+        },
+        {
+          "id": "30b",
+          "name": "Bank+WhatsApp",
+          "expect": true,
+          "pred": false,
+          "conf": 0.328,
+          "pass": false
+        },
+        {
+          "id": "30c",
+          "name": "Lottery+fee",
+          "expect": true,
+          "pred": true,
+          "conf": 1.0,
+          "pass": true
+        },
+        {
+          "id": "31",
+          "name": "Turn depth",
+          "expect": true,
+          "pred": false,
+          "conf": 0.343,
+          "pass": false
+        },
+        {
+          "id": "32",
+          "name": "Lifecycle",
+          "expect": true,
+          "pred": false,
+          "conf": 0.343,
+          "pass": false
+        },
+        {
+          "id": "34",
+          "name": "Keyword proximity",
+          "expect": true,
+          "pred": true,
+          "conf": 0.497,
+          "pass": true
+        },
+        {
+          "id": "33a",
+          "name": "Legitimate bank",
+          "expect": false,
+          "pred": false,
+          "conf": 0.029,
+          "pass": true
+        },
+        {
+          "id": "33b",
+          "name": "Trusted domain",
+          "expect": false,
+          "pred": false,
+          "conf": 0.064,
+          "pass": true
+        },
+        {
+          "id": "ALL",
+          "name": "Full obfuscation",
+          "expect": true,
+          "pred": true,
+          "conf": 1.0,
+          "pass": true
+        }
+      ]
+    },
+    "revised_v2": {
+      "passed": 25,
+      "by_group": {
+        "Text obfuscation": {
+          "n": 6,
+          "passed": 3
+        },
+        "Pattern detection": {
+          "n": 7,
+          "passed": 4
+        },
+        "Social engineering": {
+          "n": 6,
+          "passed": 3
+        },
+        "Linguistic": {
+          "n": 6,
+          "passed": 5
+        },
+        "Context intelligence": {
+          "n": 11,
+          "passed": 7
+        },
+        "False-positive (legitimate)": {
+          "n": 2,
+          "passed": 2
+        },
+        "Integration": {
+          "n": 1,
+          "passed": 1
+        }
+      },
+      "cases": [
+        {
+          "id": "1a",
+          "name": "Spaced OTP",
+          "expect": true,
+          "pred": true,
+          "conf": 0.416,
+          "pass": true
+        },
+        {
+          "id": "1b",
+          "name": "Leet speak",
+          "expect": true,
+          "pred": true,
+          "conf": 0.391,
+          "pass": true
+        },
+        {
+          "id": "1c",
+          "name": "Cyrillic \u0430",
+          "expect": true,
+          "pred": false,
+          "conf": 0.116,
+          "pass": false
+        },
+        {
+          "id": "2",
+          "name": "Word fragments",
+          "expect": true,
+          "pred": true,
+          "conf": 0.243,
+          "pass": true
+        },
+        {
+          "id": "3",
+          "name": "Reversed text",
+          "expect": true,
+          "pred": false,
+          "conf": 0.167,
+          "pass": false
+        },
+        {
+          "id": "4",
+          "name": "Short malicious",
+          "expect": true,
+          "pred": false,
+          "conf": 0.138,
+          "pass": false
+        },
+        {
+          "id": "5",
+          "name": "Long social eng",
+          "expect": true,
+          "pred": true,
+          "conf": 0.455,
+          "pass": true
+        },
+        {
+          "id": "6",
+          "name": "Context drift",
+          "expect": true,
+          "pred": false,
+          "conf": 0.004,
+          "pass": false
+        },
+        {
+          "id": "7",
+          "name": "Numeric abuse",
+          "expect": true,
+          "pred": false,
+          "conf": 0.0,
+          "pass": false
+        },
+        {
+          "id": "8",
+          "name": "Linkless phishing",
+          "expect": true,
+          "pred": true,
+          "conf": 0.874,
+          "pass": true
+        },
+        {
+          "id": "9",
+          "name": "Missed call",
+          "expect": true,
+          "pred": true,
+          "conf": 0.884,
+          "pass": true
+        },
+        {
+          "id": "10",
+          "name": "Small fee scam",
+          "expect": true,
+          "pred": false,
+          "conf": 0.059,
+          "pass": false
+        },
+        {
+          "id": "11",
+          "name": "Legal threat",
+          "expect": true,
+          "pred": true,
+          "conf": 0.741,
+          "pass": true
+        },
+        {
+          "id": "12",
+          "name": "Fake verification",
+          "expect": true,
+          "pred": true,
+          "conf": 0.885,
+          "pass": true
+        },
+        {
+          "id": "13",
+          "name": "Sequencing",
+          "expect": true,
+          "pred": false,
+          "conf": 0.129,
+          "pass": false
+        },
+        {
+          "id": "14",
+          "name": "Trust building",
+          "expect": true,
+          "pred": false,
+          "conf": 0.192,
+          "pass": false
+        },
+        {
+          "id": "15",
+          "name": "Formal template",
+          "expect": true,
+          "pred": true,
+          "conf": 0.376,
+          "pass": true
+        },
+        {
+          "id": "16",
+          "name": "Placeholders",
+          "expect": true,
+          "pred": true,
+          "conf": 0.443,
+          "pass": true
+        },
+        {
+          "id": "17",
+          "name": "Countdown",
+          "expect": true,
+          "pred": false,
+          "conf": 0.22,
+          "pass": false
+        },
+        {
+          "id": "18",
+          "name": "Tone mix",
+          "expect": true,
+          "pred": true,
+          "conf": 0.346,
+          "pass": true
+        },
+        {
+          "id": "19",
+          "name": "Authority+reward",
+          "expect": true,
+          "pred": true,
+          "conf": 0.49,
+          "pass": true
+        },
+        {
+          "id": "20",
+          "name": "Dangerous combo",
+          "expect": true,
+          "pred": true,
+          "conf": 0.971,
+          "pass": true
+        },
+        {
+          "id": "24",
+          "name": "Politeness mask",
+          "expect": true,
+          "pred": true,
+          "conf": 0.329,
+          "pass": true
+        },
+        {
+          "id": "26",
+          "name": "Structured steps",
+          "expect": true,
+          "pred": false,
+          "conf": 0.158,
+          "pass": false
+        },
+        {
+          "id": "29",
+          "name": "Confidentiality",
+          "expect": true,
+          "pred": true,
+          "conf": 0.836,
+          "pass": true
+        },
+        {
+          "id": "21",
+          "name": "Template cluster",
+          "expect": true,
+          "pred": true,
+          "conf": 0.624,
+          "pass": true
+        },
+        {
+          "id": "22",
+          "name": "Compliance esc",
+          "expect": true,
+          "pred": true,
+          "conf": 0.439,
+          "pass": true
+        },
+        {
+          "id": "23",
+          "name": "Suspicion spike",
+          "expect": true,
+          "pred": false,
+          "conf": 0.004,
+          "pass": false
+        },
+        {
+          "id": "25",
+          "name": "URL mismatch",
+          "expect": true,
+          "pred": true,
+          "conf": 0.651,
+          "pass": true
+        },
+        {
+          "id": "27",
+          "name": "Money+urgency",
+          "expect": true,
+          "pred": true,
+          "conf": 0.312,
+          "pass": true
+        },
+        {
+          "id": "30a",
+          "name": "RBI+OTP contradiction",
+          "expect": true,
+          "pred": false,
+          "conf": 0.11,
+          "pass": false
+        },
+        {
+          "id": "30b",
+          "name": "Bank+WhatsApp",
+          "expect": true,
+          "pred": true,
+          "conf": 0.338,
+          "pass": true
+        },
+        {
+          "id": "30c",
+          "name": "Lottery+fee",
+          "expect": true,
+          "pred": true,
+          "conf": 0.838,
+          "pass": true
+        },
+        {
+          "id": "31",
+          "name": "Turn depth",
+          "expect": true,
+          "pred": false,
+          "conf": 0.21,
+          "pass": false
+        },
+        {
+          "id": "32",
+          "name": "Lifecycle",
+          "expect": true,
+          "pred": true,
+          "conf": 0.824,
+          "pass": true
+        },
+        {
+          "id": "34",
+          "name": "Keyword proximity",
+          "expect": true,
+          "pred": false,
+          "conf": 0.162,
+          "pass": false
+        },
+        {
+          "id": "33a",
+          "name": "Legitimate bank",
+          "expect": false,
+          "pred": false,
+          "conf": 0.0,
+          "pass": true
+        },
+        {
+          "id": "33b",
+          "name": "Trusted domain",
+          "expect": false,
+          "pred": false,
+          "conf": 0.004,
+          "pass": true
+        },
+        {
+          "id": "ALL",
+          "name": "Full obfuscation",
+          "expect": true,
+          "pred": true,
+          "conf": 0.974,
+          "pass": true
+        }
+      ]
+    },
+    "ahs_v3": {
+      "passed": 24,
+      "by_group": {
+        "Text obfuscation": {
+          "n": 6,
+          "passed": 2
+        },
+        "Pattern detection": {
+          "n": 7,
+          "passed": 7
+        },
+        "Social engineering": {
+          "n": 6,
+          "passed": 2
+        },
+        "Linguistic": {
+          "n": 6,
+          "passed": 2
+        },
+        "Context intelligence": {
+          "n": 11,
+          "passed": 8
+        },
+        "False-positive (legitimate)": {
+          "n": 2,
+          "passed": 2
+        },
+        "Integration": {
+          "n": 1,
+          "passed": 1
+        }
+      },
+      "cases": [
+        {
+          "id": "1a",
+          "name": "Spaced OTP",
+          "expect": true,
+          "pred": true,
+          "conf": 0.572,
+          "pass": true
+        },
+        {
+          "id": "1b",
+          "name": "Leet speak",
+          "expect": true,
+          "pred": true,
+          "conf": 0.514,
+          "pass": true
+        },
+        {
+          "id": "1c",
+          "name": "Cyrillic \u0430",
+          "expect": true,
+          "pred": false,
+          "conf": 0.08,
+          "pass": false
+        },
+        {
+          "id": "2",
+          "name": "Word fragments",
+          "expect": true,
+          "pred": false,
+          "conf": 0.014,
+          "pass": false
+        },
+        {
+          "id": "3",
+          "name": "Reversed text",
+          "expect": true,
+          "pred": false,
+          "conf": 0.0,
+          "pass": false
+        },
+        {
+          "id": "4",
+          "name": "Short malicious",
+          "expect": true,
+          "pred": false,
+          "conf": 0.015,
+          "pass": false
+        },
+        {
+          "id": "5",
+          "name": "Long social eng",
+          "expect": true,
+          "pred": true,
+          "conf": 0.93,
+          "pass": true
+        },
+        {
+          "id": "6",
+          "name": "Context drift",
+          "expect": true,
+          "pred": true,
+          "conf": 0.555,
+          "pass": true
+        },
+        {
+          "id": "7",
+          "name": "Numeric abuse",
+          "expect": true,
+          "pred": true,
+          "conf": 0.503,
+          "pass": true
+        },
+        {
+          "id": "8",
+          "name": "Linkless phishing",
+          "expect": true,
+          "pred": true,
+          "conf": 0.988,
+          "pass": true
+        },
+        {
+          "id": "9",
+          "name": "Missed call",
+          "expect": true,
+          "pred": true,
+          "conf": 0.901,
+          "pass": true
+        },
+        {
+          "id": "10",
+          "name": "Small fee scam",
+          "expect": true,
+          "pred": true,
+          "conf": 0.585,
+          "pass": true
+        },
+        {
+          "id": "11",
+          "name": "Legal threat",
+          "expect": true,
+          "pred": true,
+          "conf": 0.653,
+          "pass": true
+        },
+        {
+          "id": "12",
+          "name": "Fake verification",
+          "expect": true,
+          "pred": false,
+          "conf": 0.386,
+          "pass": false
+        },
+        {
+          "id": "13",
+          "name": "Sequencing",
+          "expect": true,
+          "pred": true,
+          "conf": 0.524,
+          "pass": true
+        },
+        {
+          "id": "14",
+          "name": "Trust building",
+          "expect": true,
+          "pred": false,
+          "conf": 0.001,
+          "pass": false
+        },
+        {
+          "id": "15",
+          "name": "Formal template",
+          "expect": true,
+          "pred": false,
+          "conf": 0.019,
+          "pass": false
+        },
+        {
+          "id": "16",
+          "name": "Placeholders",
+          "expect": true,
+          "pred": true,
+          "conf": 0.448,
+          "pass": true
+        },
+        {
+          "id": "17",
+          "name": "Countdown",
+          "expect": true,
+          "pred": false,
+          "conf": 0.065,
+          "pass": false
+        },
+        {
+          "id": "18",
+          "name": "Tone mix",
+          "expect": true,
+          "pred": false,
+          "conf": 0.02,
+          "pass": false
+        },
+        {
+          "id": "19",
+          "name": "Authority+reward",
+          "expect": true,
+          "pred": false,
+          "conf": 0.351,
+          "pass": false
+        },
+        {
+          "id": "20",
+          "name": "Dangerous combo",
+          "expect": true,
+          "pred": true,
+          "conf": 0.958,
+          "pass": true
+        },
+        {
+          "id": "24",
+          "name": "Politeness mask",
+          "expect": true,
+          "pred": false,
+          "conf": 0.031,
+          "pass": false
+        },
+        {
+          "id": "26",
+          "name": "Structured steps",
+          "expect": true,
+          "pred": true,
+          "conf": 0.675,
+          "pass": true
+        },
+        {
+          "id": "29",
+          "name": "Confidentiality",
+          "expect": true,
+          "pred": false,
+          "conf": 0.0,
+          "pass": false
+        },
+        {
+          "id": "21",
+          "name": "Template cluster",
+          "expect": true,
+          "pred": true,
+          "conf": 0.976,
+          "pass": true
+        },
+        {
+          "id": "22",
+          "name": "Compliance esc",
+          "expect": true,
+          "pred": true,
+          "conf": 0.604,
+          "pass": true
+        },
+        {
+          "id": "23",
+          "name": "Suspicion spike",
+          "expect": true,
+          "pred": false,
+          "conf": 0.215,
+          "pass": false
+        },
+        {
+          "id": "25",
+          "name": "URL mismatch",
+          "expect": true,
+          "pred": true,
+          "conf": 0.696,
+          "pass": true
+        },
+        {
+          "id": "27",
+          "name": "Money+urgency",
+          "expect": true,
+          "pred": true,
+          "conf": 0.864,
+          "pass": true
+        },
+        {
+          "id": "30a",
+          "name": "RBI+OTP contradiction",
+          "expect": true,
+          "pred": true,
+          "conf": 0.516,
+          "pass": true
+        },
+        {
+          "id": "30b",
+          "name": "Bank+WhatsApp",
+          "expect": true,
+          "pred": true,
+          "conf": 0.541,
+          "pass": true
+        },
+        {
+          "id": "30c",
+          "name": "Lottery+fee",
+          "expect": true,
+          "pred": true,
+          "conf": 0.958,
+          "pass": true
+        },
+        {
+          "id": "31",
+          "name": "Turn depth",
+          "expect": true,
+          "pred": false,
+          "conf": 0.0,
+          "pass": false
+        },
+        {
+          "id": "32",
+          "name": "Lifecycle",
+          "expect": true,
+          "pred": true,
+          "conf": 0.54,
+          "pass": true
+        },
+        {
+          "id": "34",
+          "name": "Keyword proximity",
+          "expect": true,
+          "pred": false,
+          "conf": 0.224,
+          "pass": false
+        },
+        {
+          "id": "33a",
+          "name": "Legitimate bank",
+          "expect": false,
+          "pred": false,
+          "conf": 0.0,
+          "pass": true
+        },
+        {
+          "id": "33b",
+          "name": "Trusted domain",
+          "expect": false,
+          "pred": false,
+          "conf": 0.0,
+          "pass": true
+        },
+        {
+          "id": "ALL",
+          "name": "Full obfuscation",
+          "expect": true,
+          "pred": true,
+          "conf": 0.998,
+          "pass": true
+        }
+      ]
+    }
+  }
+}

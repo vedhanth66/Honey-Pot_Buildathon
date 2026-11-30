@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Robustness to obfuscation (applied to scam and legitimate messages): TPR\,/\,FPR \%.}
+\label{tab:v3_obfuscation}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Perturbation & AHS-v3 (proposed stack) TPR/FPR & Fine-tuned mDistilBERT TPR/FPR & TF-IDF + LR TPR/FPR & Submitted detector (v1) TPR/FPR \\
+\midrule
+none & 93.3 / 26.0 & 84.7 / 12.7 & 85.3 / 10.0 & 95.3 / 92.7 \\
+homograph & 90.7 / 24.0 & 83.3 / 12.0 & 76.7 / 4.7 & 92.7 / 92.0 \\
+leet & 90.0 / 23.3 & 84.7 / 12.7 & 78.7 / 6.0 & 94.0 / 87.3 \\
+spaced & 86.0 / 18.0 & 84.7 / 14.7 & 70.7 / 2.7 & 94.7 / 88.7 \\
+fragment & 88.0 / 20.0 & 82.7 / 12.0 & 74.7 / 4.0 & 95.3 / 88.7 \\
+zero\_width & 91.3 / 21.3 & 84.7 / 12.7 & 74.0 / 4.7 & 93.3 / 84.7 \\
+reversed & 3.2 / 16.0 & 58.1 / 29.3 & 0.0 / 0.0 & 19.4 / 18.7 \\
+combined & 91.5 / 23.0 & 88.7 / 11.5 & 83.0 / 6.9 & 97.2 / 97.7 \\
+\bottomrule
+\end{tabular}
+\end{table}

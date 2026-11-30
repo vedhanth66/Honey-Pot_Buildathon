@@ -1,3 +1,4 @@
+import os
 import requests
 import json
 import time
@@ -6,9 +7,9 @@ from typing import List, Dict, Any
 from datetime import datetime
 import sys
 
-API_URL = 'https://tensortitansbuildathon.xyz/'
+API_URL = os.getenv('HONEYPOT_URL', 'http://127.0.0.1:8080/')
 HEALTH_URL = API_URL + "health"
-API_KEY = "Honey-Pot_Buildathon-1234"
+API_KEY = os.getenv('API_KEY', '')
 
 class Colors:
     HEADER = '\033[95m'

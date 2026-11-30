@@ -15,7 +15,7 @@ class EdgeCaseHandler:
     
     GREETING_PATTERNS = r'^(hi+|hello+|hey+|namaste|namaskar|hlo+|sup|hola|whatsup|wassup|yo)\s*[!.]*$'
     
-    HOMOGRAPH_CHARS = 'аеіорсухАВЕКМНОРСТХ'
+    HOMOGRAPH_CHARS = 'аеіорсухАВЕКМНОРСТХ'  # Cyrillic look-alikes (was mojibake in v1)
     
     @staticmethod
     def is_empty_or_too_short(message: str) -> tuple[bool, str|None]:

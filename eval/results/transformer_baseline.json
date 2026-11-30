@@ -1,0 +1,27 @@
+{
+  "model": "distilbert-base-multilingual-cased",
+  "epochs_log": [
+    {
+      "epoch": 1,
+      "val_f1": 0.9591836734693877,
+      "tau": 0.39,
+      "elapsed_s": 1732.7166230678558
+    },
+    {
+      "epoch": 2,
+      "val_f1": 0.9712793733681462,
+      "tau": 0.29,
+      "elapsed_s": 4265.899366140366
+    },
+    {
+      "epoch": 3,
+      "val_f1": 0.9763779527559056,
+      "tau": 0.9,
+      "elapsed_s": 7320.40190577507
+    }
+  ],
+  "best_val_f1": 0.9763779527559056,
+  "tau": 0.9,
+  "ms_per_message_cpu": 39.71313871213969,
+  "train_minutes": 132.29270350933075
+}

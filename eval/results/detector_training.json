@@ -1,0 +1,156 @@
+{
+  "cv_logloss": {
+    "0.01": 0.4928195298516993,
+    "0.03": 0.38891956325630284,
+    "0.1": 0.30350439269424145,
+    "0.3": 0.2563364951502606,
+    "1.0": 0.22714475799836129,
+    "3.0": 0.21305808186525504,
+    "10.0": 0.2079361733659831,
+    "30.0": 0.21052138498941186,
+    "100.0": 0.21669626660204333
+  },
+  "C": 10.0,
+  "threshold": 0.24,
+  "val_f1_at_threshold": 0.9219330855018587,
+  "zero_variance_features": [
+    "steps",
+    "tone_mix",
+    "obf_homograph",
+    "obf_spaced",
+    "obf_reversed",
+    "ctx_prior_sensitive",
+    "ctx_sequence",
+    "ctx_compliance_escalation",
+    "ctx_repeated_urgency",
+    "ctx_turn_depth"
+  ],
+  "top_correlated_pairs": [
+    [
+      "url_risk_max",
+      "url_brand_mismatch",
+      0.9380541777972672
+    ],
+    [
+      "credential_request",
+      "credential_mention",
+      0.737473156264221
+    ],
+    [
+      "account_threat",
+      "phrase_combo",
+      0.6632203531759622
+    ],
+    [
+      "url_present",
+      "url_risk_max",
+      0.6450886397235993
+    ],
+    [
+      "url_present",
+      "url_brand_mismatch",
+      0.58689022779462
+    ],
+    [
+      "prize",
+      "contradiction",
+      0.5564333341487724
+    ],
+    [
+      "urgency",
+      "phrase_combo",
+      0.5152757128118622
+    ],
+    [
+      "caps_ratio",
+      "numeric_density",
+      0.49632036275302066
+    ],
+    [
+      "prize",
+      "authority_reward",
+      0.4697319282244572
+    ],
+    [
+      "exclaim",
+      "obf_leet",
+      0.4669964365328223
+    ],
+    [
+      "contradiction",
+      "authority_reward",
+      0.45368695224772587
+    ],
+    [
+      "refund",
+      "authority_reward",
+      0.43913009214779375
+    ],
+    [
+      "prize",
+      "small_fee",
+      0.4313783513896204
+    ],
+    [
+      "url_risk_max",
+      "phrase_combo",
+      0.4112642768557263
+    ],
+    [
+      "credential_mention",
+      "leg_anti_fraud",
+      0.40599773396235816
+    ],
+    [
+      "small_fee",
+      "contradiction",
+      0.4057317037265233
+    ],
+    [
+      "leg_anti_fraud",
+      "leg_otp_delivery",
+      0.3953618538069575
+    ],
+    [
+      "formal_template",
+      "politeness",
+      0.3759357116467045
+    ],
+    [
+      "url_brand_mismatch",
+      "phrase_combo",
+      0.3728914063989568
+    ],
+    [
+      "click_install",
+      "action_request",
+      0.3618228144913878
+    ],
+    [
+      "politeness",
+      "log_length",
+      0.3556254945217925
+    ],
+    [
+      "pay_request",
+      "contradiction",
+      0.35542664001806207
+    ],
+    [
+      "amount_present",
+      "money_urgency_action",
+      0.34791656349695366
+    ],
+    [
+      "callback_request",
+      "missed_call",
+      0.3471692435818114
+    ],
+    [
+      "pay_request",
+      "amount_present",
+      0.34411977612552835
+    ]
+  ],
+  "n_pairs_abs_r_gt_0_7": 2
+}

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Detection under obfuscation, applied to both scam and legitimate messages (TPR\,/\,FPR \%).}
+\label{tab:obfuscation}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Perturbation & AHS TPR/FPR & Submitted v1 TPR/FPR & TF-IDF TPR/FPR & Keyword TPR/FPR & N \\
+\midrule
+none & 92.7 / 24.7 & 95.3 / 92.7 & 90.0 / 6.0 & 93.3 / 84.0 & 300 \\
+homograph & 92.0 / 24.7 & 92.7 / 92.0 & 89.3 / 4.7 & 67.3 / 63.3 & 300 \\
+leet & 90.7 / 20.7 & 94.0 / 87.3 & 87.3 / 5.3 & 58.7 / 38.7 & 300 \\
+spaced & 91.3 / 20.7 & 94.7 / 88.7 & 86.7 / 4.0 & 38.0 / 15.3 & 300 \\
+fragment & 86.0 / 14.7 & 95.3 / 88.7 & 87.3 / 4.7 & 38.7 / 14.0 & 300 \\
+zero\_width & 92.0 / 24.7 & 93.3 / 84.7 & 86.7 / 4.7 & 38.0 / 12.7 & 300 \\
+reversed & 29.0 / 21.3 & 19.4 / 18.7 & 3.2 / 0.0 & 9.7 / 6.7 & 106 \\
+combined & 90.6 / 16.1 & 97.2 / 97.7 & 91.5 / 5.7 & 70.8 / 40.2 & 193 \\
+\bottomrule
+\end{tabular}
+\end{table}

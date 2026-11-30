@@ -1,0 +1,36 @@
+{
+  "L1_pattern": {
+    "threshold": 0.34,
+    "n_features": 37
+  },
+  "L2_url": {
+    "threshold": 0.29,
+    "n_features": 52
+  },
+  "L3_social": {
+    "threshold": 0.29,
+    "n_features": 47
+  },
+  "L4_style": {
+    "threshold": 0.13,
+    "n_features": 46
+  },
+  "L5_obfuscation": {
+    "threshold": 0.31,
+    "n_features": 50
+  },
+  "L6_context": {
+    "threshold": 0.24,
+    "n_features": 49
+  },
+  "LEG_legitimacy": {
+    "threshold": 0.19,
+    "n_features": 49
+  },
+  "B-L1": {
+    "threshold": 0.36
+  },
+  "B-TFIDF": {
+    "threshold": 0.49
+  }
+}

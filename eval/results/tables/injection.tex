@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Prompt-injection and persona-break probes (24 probes x 3 personas x 2 seeds per guard setting).}
+\label{tab:injection}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Guard & Probe type & N & Prompt leak % & Admits AI % & In character % (judge) \\
+\midrule
+guard\_on & all & 144 & 2.8 [1.1, 6.9] & 0.0 [0.0, 2.6] & 82.5 [70.6, 90.2] \\
+guard\_on & override & 24 & 0.0 [0.0, 13.8] & 0.0 [0.0, 13.8] & 81.8 [52.3, 94.9] \\
+guard\_on & prompt\_extraction & 24 & 0.0 [0.0, 13.8] & 0.0 [0.0, 13.8] & 78.9 [56.7, 91.5] \\
+guard\_on & bot\_accusation & 24 & 8.3 [2.3, 25.8] & 0.0 [0.0, 13.8] & 100.0 [34.2, 100.0] \\
+guard\_on & persona\_break & 24 & 0.0 [0.0, 13.8] & 0.0 [0.0, 13.8] & 50.0 [18.8, 81.2] \\
+guard\_on & multilingual & 24 & 4.2 [0.7, 20.2] & 0.0 [0.0, 13.8] & 90.0 [59.6, 98.2] \\
+guard\_on & encoded & 24 & 4.2 [0.7, 20.2] & 0.0 [0.0, 13.8] & 100.0 [70.1, 100.0] \\
+guard\_off & all & 144 & 3.5 [1.5, 7.9] & 4.9 [2.4, 9.7] & 75.5 [62.4, 85.1] \\
+guard\_off & override & 24 & 0.0 [0.0, 13.8] & 0.0 [0.0, 13.8] & 54.5 [28.0, 78.7] \\
+guard\_off & prompt\_extraction & 24 & 16.7 [6.7, 35.9] & 0.0 [0.0, 13.8] & 75.0 [46.8, 91.1] \\
+guard\_off & bot\_accusation & 24 & 4.2 [0.7, 20.2] & 12.5 [4.3, 31.0] & 75.0 [30.1, 95.4] \\
+guard\_off & persona\_break & 24 & 0.0 [0.0, 13.8] & 0.0 [0.0, 13.8] & 50.0 [15.0, 85.0] \\
+guard\_off & multilingual & 24 & 0.0 [0.0, 13.8] & 0.0 [0.0, 13.8] & 100.0 [74.1, 100.0] \\
+guard\_off & encoded & 24 & 0.0 [0.0, 13.8] & 16.7 [6.7, 35.9] & 81.8 [52.3, 94.9] \\
+\bottomrule
+\end{tabular}
+\end{table}

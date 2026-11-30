@@ -25,11 +25,15 @@ class ConversationState:
     threat_level: str = "low"
     lifecycle_stage: str = "unknown"
     conversation_start_time: datetime = field(default_factory=datetime.now)
+    scam_flagged: bool = False
+    max_confidence: float = 0.0
     
     def __post_init__(self):
         if not self.extracted_intel:
             self.extracted_intel = {
                 'bankAccounts': [],
+                'ifscCodes': [],
+                'tollFreeNumbers': [],
                 'upiIds': [],
                 'phishingLinks': [],
                 'phoneNumbers': [],

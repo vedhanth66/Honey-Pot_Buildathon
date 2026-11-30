@@ -155,6 +155,10 @@ class PersonaSelector:
         ScamCategory.PHISHING: PersonaType.PROFESSIONAL,
         ScamCategory.REFUND: PersonaType.PROFESSIONAL,
         ScamCategory.MISSED_CALL: PersonaType.YOUTH,
+        ScamCategory.DIGITAL_ARREST: PersonaType.ELDERLY,
+        ScamCategory.JOB_TASK: PersonaType.YOUTH,
+        ScamCategory.COURIER: PersonaType.PROFESSIONAL,
+        ScamCategory.UTILITY: PersonaType.ELDERLY,
         ScamCategory.UNKNOWN: PersonaType.YOUTH
     }
     

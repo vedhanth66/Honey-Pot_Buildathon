@@ -1,3 +1,4 @@
+import os
 # dynamic_ollama_scammer.py
 
 import requests
@@ -10,8 +11,8 @@ from typing import Dict, List
 # CONFIG
 # ============================================================
 
-HONEYPOT_URL = "https://tensortitansbuildathon.xyz/api/honeypot"
-API_KEY = "Honey-Pot_Buildathon-1234"
+HONEYPOT_URL = os.getenv('HONEYPOT_URL', 'http://127.0.0.1:8080') + '/api/honeypot'
+API_KEY = os.getenv('API_KEY', '')
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "gemma3:12b-it-qat"

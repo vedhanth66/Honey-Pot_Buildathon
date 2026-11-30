@@ -9,4 +9,8 @@ class ScamCategory(Enum):
     PHISHING = "phishing"
     REFUND = "refund_scam"
     MISSED_CALL = "missed_call_scam"
+    DIGITAL_ARREST = "digital_arrest"
+    JOB_TASK = "job_task_scam"
+    COURIER = "courier_customs"
+    UTILITY = "utility_disconnection"
     UNKNOWN = "unknown"

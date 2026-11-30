@@ -44,3 +44,7 @@ Thumbs.db
 htmlcov/
 
 .render/
+
+# large pretrained model weights (download via eval/README)
+eval/models/
+

@@ -1,3 +1,4 @@
+import os
 import requests
 import json
 import time
@@ -5,8 +6,8 @@ import random
 from typing import List, Dict
 from datetime import datetime
 
-API_URL = 'https://tensortitansbuildathon.xyz/'
-API_KEY = "Honey-Pot_Buildathon-1234"
+API_URL = os.getenv('HONEYPOT_URL', 'http://127.0.0.1:8080/')
+API_KEY = os.getenv('API_KEY', '')
 
 # Simple test cases - one per improvement
 TESTS = [

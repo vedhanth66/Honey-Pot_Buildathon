@@ -1,0 +1,11 @@
+{
+ "auditor": "kr/claude-haiku-4.5",
+ "n": 58,
+ "agreement": [
+  1.0,
+  0.9378821442127971,
+  1.0
+ ],
+ "kappa": 1.0,
+ "note": "pilot audit; interrupted by API quota"
+}
